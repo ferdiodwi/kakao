@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>CocoaVision — Kamera Perekaman Video</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-on-background text-on-primary antialiased selection:bg-primary-container selection:text-on-primary">
+<main class="relative w-full h-screen overflow-hidden bg-on-background select-none">
+<!-- Live Camera Preview -->
+<img alt="Pratinjau kamera langsung buah kakao di pohon" class="absolute inset-0 w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMOM_zm0V2c7tHA-Xjuqp0L_xx5CNUMdLF40D9XxfAyDQ75Uyg-2ww-JkJ3Z8JHubwpeMSavKtyp0tLUlrr_4UWn5UlWvjAYu--8du4EwBFmI8F1bPB5AWfyaQmysyvD6bcEh_qIJC5_rbIPXddtPN16GBY0CAUEhB0J5RAMYG1_dHP9J2t5KoFv4iys16e0Eu6QcVf8xKyeDY47CVemC9Z5DIpuxvCRP1AFN3rXY"/>
+<!-- Top Overlay -->
+<header class="relative z-10 flex flex-col gap-3 px-4 pt-5 pb-8 bg-gradient-to-b from-on-background/85 via-on-background/45 to-transparent">
+<!-- Top Bar: Back, Row/Side, GPS Status -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-3 min-w-0">
+<button aria-label="Kembali" class="w-12 h-12 shrink-0 rounded-full bg-inverse-surface/90 text-on-primary flex items-center justify-center active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="bg-inverse-surface/90 px-3.5 py-2 rounded-full truncate">
+<h1 class="font-title-md text-title-md text-on-primary truncate">Baris 03 • Sisi Kanan</h1>
+</div>
+</div>
+<div class="shrink-0 bg-inverse-surface/90 px-3 py-2 rounded-full flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary-fixed text-[18px]" data-icon="my_location">my_location</span>
+<span class="font-label-md text-label-md text-primary-fixed">GPS Aktif • ±3.2 m</span>
+</div>
+</div>
+<!-- Camera Info Strip: Resolution/FPS & Recording Timer -->
+<div class="flex items-center justify-between gap-2">
+<div class="bg-inverse-surface/90 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+<span class="material-symbols-outlined text-inverse-on-surface text-[16px]" data-icon="videocam">videocam</span>
+<span class="font-label-md text-label-md text-inverse-on-surface">1080p • 30 FPS</span>
+</div>
+<div class="bg-inverse-surface/90 px-3 py-1.5 rounded-lg flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-error animate-pulse" id="timer-dot"></span>
+<span class="font-label-lg text-label-lg text-on-primary tabular-nums" id="recording-timer">00:42</span>
+</div>
+</div>
+<!-- Nearest Tree ID Strip -->
+<div class="bg-inverse-surface/90 px-3.5 py-2 rounded-xl flex items-center justify-between gap-3">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary-fixed text-[18px] shrink-0" data-icon="park">park</span>
+<span class="font-body-md text-body-md text-inverse-on-surface truncate">
+            Pohon terdekat: <strong class="font-label-lg text-label-lg text-on-primary">P-014</strong>
+</span>
+</div>
+<button class="shrink-0 min-h-[36px] px-3 py-1 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md active:scale-95 transition-transform duration-150" type="button">
+          Konfirmasi Manual
+        </button>
+</div>
+</header>
+<!-- Bottom Controls -->
+<footer class="absolute bottom-0 inset-x-0 z-10 pb-10 pt-10 px-6 bg-gradient-to-t from-on-background/90 via-on-background/55 to-transparent flex flex-col items-center gap-5">
+<!-- Recording Status Pill -->
+<div class="bg-inverse-surface/90 px-4 py-1.5 rounded-full flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-error animate-pulse" id="status-dot"></span>
+<span class="font-label-lg text-label-lg text-on-primary" id="recording-status">Merekam...</span>
+</div>
+<!-- Large Circular Red/White Record-Stop Button -->
+<button aria-label="Hentikan perekaman" class="w-20 h-20 rounded-full border-4 border-on-primary bg-inverse-surface/50 flex items-center justify-center active:scale-95 transition-transform duration-150" id="record-stop-btn" type="button">
+<span class="w-8 h-8 rounded-lg bg-error transition-all duration-150" id="record-stop-inner"></span>
+</button>
+</footer>
+</main>
+<script>
+    (function () {
+      let isRecording = true;
+      let seconds = 42;
+
+      const timerEl = document.getElementById('recording-timer');
+      const statusEl = document.getElementById('recording-status');
+      const timerDot = document.getElementById('timer-dot');
+      const statusDot = document.getElementById('status-dot');
+      const btn = document.getElementById('record-stop-btn');
+      const inner = document.getElementById('record-stop-inner');
+
+      function formatTime(totalSeconds) {
+        const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+        const secs = String(totalSeconds % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+      }
+
+      setInterval(() => {
+        if (isRecording) {
+          seconds += 1;
+          timerEl.textContent = formatTime(seconds);
+        }
+      }, 1000);
+
+      btn.addEventListener('click', () => {
+        isRecording = !isRecording;
+        if (isRecording) {
+          statusEl.textContent = 'Merekam...';
+          btn.setAttribute('aria-label', 'Hentikan perekaman');
+          inner.className = 'w-8 h-8 rounded-lg bg-error transition-all duration-150';
+          timerDot.classList.add('animate-pulse');
+          statusDot.classList.add('animate-pulse');
+        } else {
+          statusEl.textContent = 'Jeda';
+          btn.setAttribute('aria-label', 'Mulai perekaman');
+          inner.className = 'w-14 h-14 rounded-full bg-error transition-all duration-150';
+          timerDot.classList.remove('animate-pulse');
+          statusDot.classList.remove('animate-pulse');
+        }
+      });
+    })();
+  </script>
+</body></html>

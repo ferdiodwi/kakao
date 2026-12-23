@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kebun Percobaan Kaliwining — CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .map-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(192, 201, 192, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(192, 201, 192, 0.35) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar (Shared Component) -->
+<header class="bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-4 h-16 sticky top-0 z-40">
+<div class="flex items-center gap-2 min-w-0">
+<button aria-label="Kembali" class="min-w-[48px] min-h-[48px] -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface truncate">Kebun Percobaan Kaliwining</h1>
+</div>
+<button aria-label="Menu lainnya" class="min-w-[48px] min-h-[48px] -mr-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</header>
+<!-- Garden Summary Strip -->
+<div class="bg-surface-container-low px-4 py-2.5 flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[18px]" data-icon="park">park</span>
+<span class="font-label-lg text-label-lg tabular-nums text-on-surface">3 Blok • 18 Baris • 360 Pohon</span>
+</div>
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+      GPS Aktif
+    </span>
+</div>
+<!-- Main Content: Interactive Map + Bottom Sheet -->
+<main class="flex-1 flex flex-col relative overflow-hidden">
+<!-- Filter & Block Selector Bar -->
+<div class="bg-surface px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 z-20">
+<!-- Block Selector Chips -->
+<div aria-label="Pilih Blok" class="flex items-center gap-2" role="group">
+<button class="block-chip min-h-[36px] px-3.5 rounded-lg bg-secondary-container text-on-secondary-fixed font-label-lg text-label-lg transition-all duration-150 active:scale-95" data-block="Blok A" type="button">
+          Blok A
+        </button>
+<button class="block-chip min-h-[36px] px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container transition-all duration-150 active:scale-95" data-block="Blok B" type="button">
+          Blok B
+        </button>
+<button class="block-chip min-h-[36px] px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label-lg text-label-lg hover:bg-surface-container transition-all duration-150 active:scale-95" data-block="Blok C" type="button">
+          Blok C
+        </button>
+</div>
+<!-- Row Filter -->
+<div class="flex items-center gap-1.5">
+<label class="sr-only" for="row-filter">Filter Baris</label>
+<select class="min-h-[36px] pl-3 pr-8 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-label-md text-label-md focus:border-primary focus:ring-0" id="row-filter">
+<option value="all">Semua Baris</option>
+<option value="Baris 1">Baris 1</option>
+<option selected="" value="Baris 2">Baris 2</option>
+<option value="Baris 3">Baris 3</option>
+</select>
+</div>
+</div>
+<!-- Interactive Garden Map Area -->
+<section aria-label="Peta Koordinat Pohon" class="relative flex-1 min-h-[320px] bg-surface-container map-grid-pattern overflow-hidden select-none">
+<!-- Subtle Block Boundary Label -->
+<div class="absolute top-3 left-4 bg-surface-container-lowest/90 border border-outline-variant px-2.5 py-1 rounded-lg z-10">
+<span class="font-label-md text-label-md text-on-surface" id="map-block-label">Blok A • Grid 4×4 m</span>
+</div>
+<!-- Map Canvas with Neat Rows of Tree Markers -->
+<div class="w-full h-full flex items-center justify-center p-6 transition-transform duration-200 origin-center" id="map-canvas">
+<div class="flex flex-col gap-6 w-full max-w-md">
+<!-- Baris 1 -->
+<div class="tree-row flex items-center justify-between px-3 py-2 rounded-xl bg-surface-container-low/80 border border-outline-variant/60" data-row="Baris 1">
+<span class="font-label-sm text-label-sm text-on-surface-variant w-14 shrink-0">Baris 1</span>
+<div class="flex items-center justify-around flex-1 gap-2">
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-secondary text-on-surface font-label-sm text-label-sm flex items-center justify-center hover:bg-secondary-container transition-all" data-acc="±2.8 m" data-id="P-009" data-lat="-8.172310" data-lng="113.698280" data-row="Baris 1" type="button">09</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-secondary text-on-surface font-label-sm text-label-sm flex items-center justify-center hover:bg-secondary-container transition-all" data-acc="±3.0 m" data-id="P-010" data-lat="-8.172325" data-lng="113.698315" data-row="Baris 1" type="button">10</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-secondary text-on-surface font-label-sm text-label-sm flex items-center justify-center hover:bg-secondary-container transition-all" data-acc="±2.9 m" data-id="P-011" data-lat="-8.172340" data-lng="113.698350" data-row="Baris 1" type="button">11</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-secondary text-on-surface font-label-sm text-label-sm flex items-center justify-center hover:bg-secondary-container transition-all" data-acc="±3.1 m" data-id="P-012" data-lat="-8.172355" data-lng="113.698385" data-row="Baris 1" type="button">12</button>
+</div>
+</div>
+<!-- Baris 2 (Active / Highlighted Row) -->
+<div class="tree-row flex items-center justify-between px-3 py-2 rounded-xl bg-primary-fixed/40 border border-primary/30" data-row="Baris 2">
+<span class="font-label-sm text-label-sm text-primary font-semibold w-14 shrink-0">Baris 2</span>
+<div class="flex items-center justify-around flex-1 gap-2">
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-primary-container text-primary font-label-sm text-label-sm flex items-center justify-center hover:bg-primary-fixed transition-all" data-acc="±3.4 m" data-id="P-013" data-lat="-8.172435" data-lng="113.698278" data-row="Baris 2" type="button">13</button>
+<button class="tree-marker selected-marker w-10 h-10 rounded-full bg-primary text-on-primary ring-4 ring-primary-fixed font-label-md text-label-md flex items-center justify-center transition-all" data-acc="±3.2 m" data-id="P-014" data-lat="-8.172451" data-lng="113.698312" data-row="Baris 2" type="button">14</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-primary-container text-primary font-label-sm text-label-sm flex items-center justify-center hover:bg-primary-fixed transition-all" data-acc="±3.1 m" data-id="P-015" data-lat="-8.172468" data-lng="113.698348" data-row="Baris 2" type="button">15</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-primary-container text-primary font-label-sm text-label-sm flex items-center justify-center hover:bg-primary-fixed transition-all" data-acc="±3.5 m" data-id="P-016" data-lat="-8.172482" data-lng="113.698382" data-row="Baris 2" type="button">16</button>
+</div>
+</div>
+<!-- Baris 3 -->
+<div class="tree-row flex items-center justify-between px-3 py-2 rounded-xl bg-surface-container-low/80 border border-outline-variant/60" data-row="Baris 3">
+<span class="font-label-sm text-label-sm text-on-surface-variant w-14 shrink-0">Baris 3</span>
+<div class="flex items-center justify-around flex-1 gap-2">
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-outline text-on-surface-variant font-label-sm text-label-sm flex items-center justify-center hover:bg-surface-container-high transition-all" data-acc="±3.0 m" data-id="P-017" data-lat="-8.172560" data-lng="113.698275" data-row="Baris 3" type="button">17</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-outline text-on-surface-variant font-label-sm text-label-sm flex items-center justify-center hover:bg-surface-container-high transition-all" data-acc="±2.9 m" data-id="P-018" data-lat="-8.172575" data-lng="113.698310" data-row="Baris 3" type="button">18</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-outline text-on-surface-variant font-label-sm text-label-sm flex items-center justify-center hover:bg-surface-container-high transition-all" data-acc="±3.3 m" data-id="P-019" data-lat="-8.172590" data-lng="113.698345" data-row="Baris 3" type="button">19</button>
+<button class="tree-marker w-9 h-9 rounded-full bg-surface-container-lowest border-2 border-outline text-on-surface-variant font-label-sm text-label-sm flex items-center justify-center hover:bg-surface-container-high transition-all" data-acc="±3.2 m" data-id="P-020" data-lat="-8.172605" data-lng="113.698380" data-row="Baris 3" type="button">20</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Map Controls: Zoom In/Out & Current Location -->
+<div class="absolute right-4 bottom-4 flex flex-col gap-2 z-20">
+<div class="flex flex-col bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<button aria-label="Perbesar peta" class="min-w-[48px] min-h-[48px] flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all border-b border-outline-variant" id="zoom-in" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+<button aria-label="Perkecil peta" class="min-w-[48px] min-h-[48px] flex items-center justify-center text-on-surface hover:bg-surface-container active:scale-95 transition-all" id="zoom-out" type="button">
+<span class="material-symbols-outlined" data-icon="remove">remove</span>
+</button>
+</div>
+<button aria-label="Lokasi saat ini" class="min-w-[48px] min-h-[48px] flex items-center justify-center bg-surface-container-lowest border border-outline-variant rounded-xl text-primary hover:bg-surface-container active:scale-95 transition-all" id="center-location" type="button">
+<span class="material-symbols-outlined" data-icon="my_location">my_location</span>
+</button>
+</div>
+</section>
+<!-- Clean White Bottom Sheet / Selected Tree Card -->
+<section aria-label="Informasi Pohon Terpilih" class="bg-surface-container-lowest border-t border-outline-variant rounded-t-xl px-5 pt-3 pb-5 z-30">
+<!-- Bottom Sheet Handle -->
+<div class="w-10 h-1 bg-outline-variant rounded-full mx-auto mb-3"></div>
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-icon="location_on">location_on</span>
+<h2 class="font-title-md text-title-md text-on-surface" id="info-id">ID Pohon: P-014</h2>
+</div>
+<span class="px-2.5 py-1 rounded-lg bg-secondary-container text-on-secondary-fixed font-label-md text-label-md tabular-nums" id="info-acc">Akurasi GPS: ±3.2 m</span>
+</div>
+<!-- Structured Tree Metadata Grid -->
+<div class="grid grid-cols-2 gap-3 mb-4 bg-surface-container-low p-3 rounded-xl border border-outline-variant/60">
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Blok</p>
+<p class="font-label-lg text-label-lg text-on-surface" id="info-block">Blok: Blok A</p>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Baris</p>
+<p class="font-label-lg text-label-lg text-on-surface" id="info-row">Baris: Baris 2</p>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Latitude</p>
+<p class="font-label-lg text-label-lg text-on-surface tabular-nums" id="info-lat">Latitude: -8.172451</p>
+</div>
+<div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Longitude</p>
+<p class="font-label-lg text-label-lg text-on-surface tabular-nums" id="info-lng">Longitude: 113.698312</p>
+</div>
+</div>
+<!-- Primary Forest Green Action Button -->
+<button class="w-full min-h-[48px] px-4 py-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="photo_camera">photo_camera</span>
+<span>Mulai Pemindaian</span>
+</button>
+</section>
+</main>
+<script>
+    (function () {
+      let currentZoom = 1;
+      let currentBlock = 'Blok A';
+      const mapCanvas = document.getElementById('map-canvas');
+      const mapBlockLabel = document.getElementById('map-block-label');
+      const rowFilter = document.getElementById('row-filter');
+
+      // Zoom controls
+      document.getElementById('zoom-in').addEventListener('click', () => {
+        currentZoom = Math.min(1.4, +(currentZoom + 0.15).toFixed(2));
+        mapCanvas.style.transform = `scale(${currentZoom})`;
+      });
+
+      document.getElementById('zoom-out').addEventListener('click', () => {
+        currentZoom = Math.max(0.8, +(currentZoom - 0.15).toFixed(2));
+        mapCanvas.style.transform = `scale(${currentZoom})`;
+      });
+
+      document.getElementById('center-location').addEventListener('click', () => {
+        currentZoom = 1;
+        mapCanvas.style.transform = 'scale(1)';
+      });
+
+      // Block selector chips
+      document.querySelectorAll('.block-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          currentBlock = chip.dataset.block;
+          mapBlockLabel.textContent = `${currentBlock} • Grid 4×4 m`;
+          document.getElementById('info-block').textContent = `Blok: ${currentBlock}`;
+
+          document.querySelectorAll('.block-chip').forEach((c) => {
+            c.classList.remove('bg-secondary-container', 'text-on-secondary-fixed');
+            c.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          chip.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          chip.classList.add('bg-secondary-container', 'text-on-secondary-fixed');
+        });
+      });
+
+      // Row filter
+      rowFilter.addEventListener('change', (e) => {
+        const selected = e.target.value;
+        document.querySelectorAll('.tree-row').forEach((row) => {
+          if (selected === 'all' || row.dataset.row === selected) {
+            row.style.opacity = '1';
+          } else {
+            row.style.opacity = '0.35';
+          }
+        });
+      });
+
+      // Tree marker selection
+      document.querySelectorAll('.tree-marker').forEach((marker) => {
+        marker.addEventListener('click', () => {
+          document.querySelectorAll('.tree-marker').forEach((m) => {
+            m.classList.remove('selected-marker', 'w-10', 'h-10', 'bg-primary', 'text-on-primary', 'ring-4', 'ring-primary-fixed', 'font-label-md', 'text-label-md');
+            m.classList.add('w-9', 'h-9', 'bg-surface-container-lowest', 'border-2', 'font-label-sm', 'text-label-sm');
+          });
+
+          marker.classList.remove('w-9', 'h-9', 'bg-surface-container-lowest', 'border-2', 'font-label-sm', 'text-label-sm');
+          marker.classList.add('selected-marker', 'w-10', 'h-10', 'bg-primary', 'text-on-primary', 'ring-4', 'ring-primary-fixed', 'font-label-md', 'text-label-md');
+
+          document.getElementById('info-id').textContent = `ID Pohon: ${marker.dataset.id}`;
+          document.getElementById('info-row').textContent = `Baris: ${marker.dataset.row}`;
+          document.getElementById('info-lat').textContent = `Latitude: ${marker.dataset.lat}`;
+          document.getElementById('info-lng').textContent = `Longitude: ${marker.dataset.lng}`;
+          document.getElementById('info-acc').textContent = `Akurasi GPS: ${marker.dataset.acc}`;
+        });
+      });
+    })();
+  </script>
+</body></html>

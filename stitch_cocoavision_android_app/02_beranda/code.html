@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Beranda — CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pb-24">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-inverse-surface sticky top-0 z-40">
+<div class="flex justify-between items-center w-full px-4 h-16 max-w-2xl mx-auto">
+<div class="flex items-center gap-3">
+<img alt="CocoaVision Logo" class="w-9 h-9 rounded-lg object-cover border border-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEKbvlTnZx8QaWCtexjD0tlhgegCo7kznexgsMX_2K3kWFyhV5qFEwVJcfvjR_3Zc5vY5E6RF-DdwyMR6TFObujNPaKhDZdsQMVndEyuD7lLe66JYKNVZSbTBSwC3VgySfA8AGry0641tuKlFKZo5L6z0bxY5sLrRsffxobXjCnZp7oyJoE-Zk4D80f2wSdJS7ScLwWqdSMCSfz8Pu3e5juZhbhvt84tLko2df3ik"/>
+<span class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CocoaVision</span>
+</div>
+<a aria-label="Tentang CocoaVision" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" href="#tentang">
+<span class="material-symbols-outlined text-2xl" data-icon="info">info</span>
+</a>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-5 pt-2 pb-6 flex flex-col gap-6">
+<!-- Hero / Scan Action Section -->
+<section class="flex flex-col gap-4">
+<div class="flex flex-col gap-1">
+<h1 class="text-display-lg-mobile font-display-lg-mobile text-on-surface tracking-tight">Estimasi panen kakao</h1>
+<p class="text-body-lg font-body-lg text-on-surface-variant">Hitung kebutuhan tenaga kerja panen.</p>
+</div>
+<div class="w-full overflow-hidden rounded-xl border border-outline-variant bg-surface-container-low">
+<img alt="Buah kakao matang dan muda pada batang pohon kakao di perkebunan tropis" class="w-full h-52 sm:h-64 object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMOM_zm0V2c7tHA-Xjuqp0L_xx5CNUMdLF40D9XxfAyDQ75Uyg-2ww-JkJ3Z8JHubwpeMSavKtyp0tLUlrr_4UWn5UlWvjAYu--8du4EwBFmI8F1bPB5AWfyaQmysyvD6bcEh_qIJC5_rbIPXddtPN16GBY0CAUEhB0J5RAMYG1_dHP9J2t5KoFv4iys16e0Eu6QcVf8xKyeDY47CVemC9Z5DIpuxvCRP1AFN3rXY"/>
+</div>
+<button class="w-full min-h-[52px] bg-primary-container text-on-primary rounded-lg px-6 py-3.5 flex items-center justify-center gap-3 text-label-lg font-label-lg hover:bg-primary active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="center_focus_strong">center_focus_strong</span>
+<span>Mulai Pemindaian</span>
+</button>
+</section>
+<!-- Data Kebun Section -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface">Data Kebun</h2>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-start justify-between gap-3">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-xl" data-icon="forest">forest</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<h3 class="text-title-md font-title-md text-on-surface">Kebun Percobaan Kaliwining</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">3 Blok • 18 Baris • 360 Pohon</p>
+</div>
+</div>
+</div>
+<div class="pt-1">
+<button class="w-full min-h-[48px] bg-secondary-container text-on-secondary-fixed rounded-lg px-4 py-2.5 flex items-center justify-center gap-2 text-label-lg font-label-lg hover:bg-secondary-fixed-dim active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="edit_location_alt">edit_location_alt</span>
+<span>Kelola Kebun</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Navigasi Utama" class="bg-surface-container-low dark:bg-inverse-surface fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-20">
+<a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[48px] active:scale-[0.98] transition-all duration-150" href="#beranda">
+<div class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-4 py-1">
+<span class="material-symbols-outlined text-2xl" data-icon="home" data-weight="fill" style="font-variation-settings: 'FILL' 1;">home</span>
+</div>
+<span class="text-label-md font-label-md text-primary dark:text-inverse-primary">Beranda</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 gap-1 min-w-[64px] min-h-[48px] hover:bg-surface-container dark:hover:bg-surface-variant rounded-xl active:scale-[0.98] transition-all duration-150" href="#kebun">
+<span class="material-symbols-outlined text-2xl" data-icon="location_on">location_on</span>
+<span class="text-label-md font-label-md">Kebun</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 gap-1 min-w-[64px] min-h-[48px] hover:bg-surface-container dark:hover:bg-surface-variant rounded-xl active:scale-[0.98] transition-all duration-150" href="#riwayat">
+<span class="material-symbols-outlined text-2xl" data-icon="history">history</span>
+<span class="text-label-md font-label-md">Riwayat</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 gap-1 min-w-[64px] min-h-[48px] hover:bg-surface-container dark:hover:bg-surface-variant rounded-xl active:scale-[0.98] transition-all duration-150" href="#panduan">
+<span class="material-symbols-outlined text-2xl" data-icon="menu_book">menu_book</span>
+<span class="text-label-md font-label-md">Panduan</span>
+</a>
+</nav>
+</body></html>

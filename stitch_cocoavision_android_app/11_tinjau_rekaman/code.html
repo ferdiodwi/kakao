@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tinjau Rekaman - CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-low flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-2">
+<button aria-label="Kembali" class="w-12 h-12 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-on-surface font-bold tracking-tight">Tinjau Rekaman</h1>
+</div>
+<button aria-label="Opsi lainnya" class="w-12 h-12 -mr-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-5 py-4 flex flex-col gap-4 pb-8">
+<!-- Video Player Preview Card -->
+<section aria-label="Pratinjau Video" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="relative aspect-video w-full bg-inverse-surface">
+<img alt="Pratinjau rekaman video buah kakao pada batang pohon" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMOM_zm0V2c7tHA-Xjuqp0L_xx5CNUMdLF40D9XxfAyDQ75Uyg-2ww-JkJ3Z8JHubwpeMSavKtyp0tLUlrr_4UWn5UlWvjAYu--8du4EwBFmI8F1bPB5AWfyaQmysyvD6bcEh_qIJC5_rbIPXddtPN16GBY0CAUEhB0J5RAMYG1_dHP9J2t5KoFv4iys16e0Eu6QcVf8xKyeDY47CVemC9Z5DIpuxvCRP1AFN3rXY"/>
+<!-- Centered Play Button -->
+<div class="absolute inset-0 flex items-center justify-center">
+<button aria-label="Putar atau jeda video" class="w-16 h-16 rounded-full bg-surface-container-lowest/90 text-primary flex items-center justify-center active:scale-95 transition-transform duration-150" id="playToggleBtn" type="button">
+<span class="material-symbols-outlined text-3xl" data-icon="play_arrow" data-weight="fill" id="playIcon" style="font-variation-settings: 'FILL' 1;">play_arrow</span>
+</button>
+</div>
+<!-- Top-right resolution badge -->
+<div class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-inverse-surface/90 text-inverse-on-surface font-label-sm text-label-sm tabular-nums">
+          1080p • 30 FPS
+        </div>
+</div>
+<!-- Playback Scrubber Bar -->
+<div class="p-4 bg-surface-container-lowest flex flex-col gap-2">
+<div class="flex items-center gap-3">
+<span class="font-label-md text-label-md text-on-surface tabular-nums" id="currentTime">00:28</span>
+<div class="relative flex-1 h-8 flex items-center cursor-pointer" id="scrubberTrack">
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" id="scrubberProgress" style="width: 33%;"></div>
+</div>
+<div class="absolute w-4 h-4 bg-primary-container rounded-full border-2 border-surface-container-lowest" id="scrubberThumb" style="left: calc(33% - 8px);"></div>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">01:24</span>
+</div>
+</div>
+</section>
+<!-- Recording Completeness Indicator -->
+<section aria-label="Status Kelengkapan Rekaman" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div class="bg-primary-fixed border border-primary-fixed-dim rounded-xl px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-on-primary-fixed-variant" data-icon="check_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-label-lg text-label-lg text-on-primary-fixed-variant">Sisi Kanan: Tersimpan</span>
+</div>
+<div class="bg-tertiary-fixed border border-tertiary-fixed-dim rounded-xl px-4 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-on-tertiary-fixed-variant" data-icon="schedule">schedule</span>
+<span class="font-label-lg text-label-lg text-on-tertiary-fixed-variant">Sisi Kiri: Belum direkam</span>
+</div>
+</section>
+<!-- Metadata Card -->
+<section aria-label="Metadata Rekaman" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary" data-icon="videocam">videocam</span>
+<h2 class="font-title-md text-title-md text-on-surface">Baris 03 • Sisi Kanan</h2>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums">Durasi: 01:24</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-on-surface-variant text-xl mt-0.5" data-icon="high_quality">high_quality</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Kualitas Video</span>
+<span class="font-body-md text-body-md text-on-surface tabular-nums">Resolusi: 1080p • 30 FPS</span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-xl mt-0.5" data-icon="location_on">location_on</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Lokasi &amp; Waktu</span>
+<span class="font-body-md text-body-md text-on-surface">Status GPS: Koordinat &amp; timestamp tersimpan</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Action Buttons -->
+<section aria-label="Tindakan Rekaman" class="flex flex-col gap-3 pt-2">
+<!-- Primary Action -->
+<button class="w-full min-h-[48px] px-4 py-3 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="videocam">videocam</span>
+<span>Lanjut Rekam Sisi Kiri</span>
+</button>
+<!-- Secondary Actions Row -->
+<div class="grid grid-cols-2 gap-3">
+<button class="w-full min-h-[48px] px-4 py-3 rounded-lg bg-transparent border border-outline-variant text-primary-container font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-surface-container active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="replay">replay</span>
+<span>Rekam Ulang</span>
+</button>
+<button class="w-full min-h-[48px] px-4 py-3 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="save">save</span>
+<span>Simpan Rekaman</span>
+</button>
+</div>
+</section>
+</main>
+<script>
+    const playToggleBtn = document.getElementById('playToggleBtn');
+    const playIcon = document.getElementById('playIcon');
+    const scrubberTrack = document.getElementById('scrubberTrack');
+    const scrubberProgress = document.getElementById('scrubberProgress');
+    const scrubberThumb = document.getElementById('scrubberThumb');
+    const currentTimeEl = document.getElementById('currentTime');
+
+    let isPlaying = false;
+    const totalSeconds = 84; // 01:24
+
+    playToggleBtn.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+    });
+
+    scrubberTrack.addEventListener('click', (e) => {
+      const rect = scrubberTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const percent = Math.round(ratio * 100);
+      scrubberProgress.style.width = `${percent}%`;
+      scrubberThumb.style.left = `calc(${percent}% - 8px)`;
+
+      const currentSec = Math.round(ratio * totalSeconds);
+      const mins = String(Math.floor(currentSec / 60)).padStart(2, '0');
+      const secs = String(currentSec % 60).padStart(2, '0');
+      currentTimeEl.textContent = `${mins}:${secs}`;
+    });
+  </script>
+</body></html>

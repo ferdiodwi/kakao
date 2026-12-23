@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detail Riwayat - CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<header class="sticky top-0 z-40 bg-surface-container-low dark:bg-inverse-surface flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-2">
+<button aria-label="Kembali" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" onclick="history.back()" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Detail Riwayat</h1>
+</div>
+<div class="relative">
+<button aria-label="Menu lainnya" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" id="overflow-btn" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+<div class="hidden absolute right-0 mt-1 w-48 bg-surface-container-lowest border border-outline-variant rounded-xl py-1 z-50" id="overflow-menu">
+<button class="w-full text-left px-4 min-h-[48px] flex items-center gap-3 text-body-md font-body-md text-on-surface hover:bg-surface-container" onclick="showToast('Laporan diperbarui'); toggleMenu(false)" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">refresh</span>
+<span>Muat Ulang Data</span>
+</button>
+<button class="w-full text-left px-4 min-h-[48px] flex items-center gap-3 text-body-md font-body-md text-on-surface hover:bg-surface-container" onclick="showToast('Menyalin ringkasan ke papan klip'); toggleMenu(false)" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">content_copy</span>
+<span>Salin Ringkasan</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-2xl mx-auto px-5 py-4 flex flex-col gap-4 pb-8">
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">calendar_today</span>
+<span class="text-body-md font-body-md tabular-nums">12 Okt 2025 • 09:45 WIB</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">Selesai</span>
+</div>
+<div class="flex items-start gap-2 text-on-surface">
+<span class="material-symbols-outlined text-[20px] text-primary mt-0.5">location_on</span>
+<div>
+<p class="text-title-md font-title-md">Kebun Percobaan Kaliwining • Blok A</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Survei Lapangan Deteksi Buah Kakao</p>
+</div>
+</div>
+</section>
+<section class="bg-primary-container text-on-primary rounded-xl p-4 flex items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="text-label-md font-label-md text-on-primary-container">Estimasi Tenaga Kerja</span>
+<span class="text-display-lg-mobile font-display-lg-mobile tabular-nums">4 orang</span>
+<span class="text-body-sm font-body-sm text-on-primary-container">Rekomendasi pemanen untuk Blok A</span>
+</div>
+<div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-primary">groups</span>
+</div>
+</section>
+<section class="flex flex-col gap-2">
+<h2 class="text-title-md font-title-md text-on-surface">Ringkasan Jumlah Buah</h2>
+<div class="grid grid-cols-3 gap-3">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<span class="text-label-md font-label-md text-on-surface-variant">Matang</span>
+</div>
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">342</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant tabular-nums">61.6%</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="text-label-md font-label-md text-on-surface-variant">Mentah</span>
+</div>
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">185</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant tabular-nums">33.3%</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+<span class="text-label-md font-label-md text-on-surface-variant">Busuk</span>
+</div>
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">28</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant tabular-nums">5.1%</span>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-2">
+<h2 class="text-title-md font-title-md text-on-surface">Parameter Panen</h2>
+<div class="grid grid-cols-3 gap-3">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-0.5">
+<span class="text-label-md font-label-md text-on-surface-variant">Q (Kapasitas)</span>
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">90 buah/jam</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-0.5">
+<span class="text-label-md font-label-md text-on-surface-variant">T (Waktu)</span>
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">6 jam</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3.5 flex flex-col gap-0.5">
+<span class="text-label-md font-label-md text-on-surface-variant">D (Hari)</span>
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">1 hari</span>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface">Hasil Per Baris</h2>
+<span class="text-body-sm font-body-sm text-on-surface-variant tabular-nums">Total: 555 buah</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-3 px-4 text-label-md font-label-md text-on-surface-variant">Baris</th>
+<th class="py-3 px-3 text-label-md font-label-md text-on-surface-variant text-right">Matang</th>
+<th class="py-3 px-3 text-label-md font-label-md text-on-surface-variant text-right">Mentah</th>
+<th class="py-3 px-3 text-label-md font-label-md text-on-surface-variant text-right">Busuk</th>
+<th class="py-3 px-4 text-label-md font-label-md text-on-surface text-right">Total</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md font-body-md tabular-nums">
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Baris 01</td>
+<td class="py-3 px-3 text-right text-primary font-medium">62</td>
+<td class="py-3 px-3 text-right text-on-surface-variant">34</td>
+<td class="py-3 px-3 text-right text-error">4</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface">100</td>
+</tr>
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Baris 02</td>
+<td class="py-3 px-3 text-right text-primary font-medium">58</td>
+<td class="py-3 px-3 text-right text-on-surface-variant">29</td>
+<td class="py-3 px-3 text-right text-error">6</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface">93</td>
+</tr>
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Baris 03</td>
+<td class="py-3 px-3 text-right text-primary font-medium">54</td>
+<td class="py-3 px-3 text-right text-on-surface-variant">31</td>
+<td class="py-3 px-3 text-right text-error">3</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface">88</td>
+</tr>
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Baris 04</td>
+<td class="py-3 px-3 text-right text-primary font-medium">60</td>
+<td class="py-3 px-3 text-right text-on-surface-variant">28</td>
+<td class="py-3 px-3 text-right text-error">5</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface">93</td>
+</tr>
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Baris 05</td>
+<td class="py-3 px-3 text-right text-primary font-medium">55</td>
+<td class="py-3 px-3 text-right text-on-surface-variant">33</td>
+<td class="py-3 px-3 text-right text-error">4</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface">92</td>
+</tr>
+<tr>
+<td class="py-3 px-4 font-medium text-on-surface">Baris 06</td>
+<td class="py-3 px-3 text-right text-primary font-medium">53</td>
+<td class="py-3 px-3 text-right text-on-surface-variant">30</td>
+<td class="py-3 px-3 text-right text-error">6</td>
+<td class="py-3 px-4 text-right font-semibold text-on-surface">89</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined">videocam</span>
+</div>
+<div class="flex flex-col">
+<span class="text-title-md font-title-md text-on-surface">Informasi Video Terkait</span>
+<span class="text-body-md font-body-md text-on-surface-variant tabular-nums">1080p • 30 FPS • 12 video tersimpan</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">folder_open</span>
+</section>
+<section class="flex flex-col gap-3 pt-2">
+<button class="w-full min-h-[48px] bg-primary-container text-on-primary rounded-lg px-4 flex items-center justify-center gap-2 text-label-lg font-label-lg active:scale-98 transition-all duration-150" onclick="showToast('Mengekspor laporan ke PDF...')" type="button">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span>Ekspor Laporan</span>
+</button>
+<button class="w-full min-h-[48px] bg-secondary-container text-on-secondary-fixed rounded-lg px-4 flex items-center justify-center gap-2 text-label-lg font-label-lg active:scale-98 transition-all duration-150" onclick="showToast('Membuka dialog bagikan laporan...')" type="button">
+<span class="material-symbols-outlined text-[20px]">share</span>
+<span>Bagikan Laporan</span>
+</button>
+<button class="w-full min-h-[48px] bg-transparent border border-error text-error rounded-lg px-4 flex items-center justify-center gap-2 text-label-lg font-label-lg hover:bg-error-container/30 active:scale-98 transition-all duration-150" onclick="openDeleteModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+<span>Hapus Riwayat</span>
+</button>
+</section>
+</main>
+<div class="hidden fixed inset-0 z-50 bg-on-background/50 flex items-center justify-center p-5" id="delete-modal">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl max-w-sm w-full p-6 flex flex-col gap-4">
+<div class="flex flex-col gap-2">
+<h3 class="text-headline-sm font-headline-sm text-on-surface">Hapus Riwayat Survei?</h3>
+<p class="text-body-md font-body-md text-on-surface-variant">Data laporan dan 12 video terkait untuk Kebun Percobaan Kaliwining • Blok A akan dihapus permanen.</p>
+</div>
+<div class="flex items-center justify-end gap-3 pt-2">
+<button class="min-h-[48px] px-4 rounded-lg text-label-lg font-label-lg text-on-surface-variant hover:bg-surface-container" onclick="closeDeleteModal()" type="button">Batal</button>
+<button class="min-h-[48px] px-4 rounded-lg bg-error text-on-error text-label-lg font-label-lg" onclick="confirmDelete()" type="button">Hapus</button>
+</div>
+</div>
+</div>
+<div class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-lg text-body-md font-body-md whitespace-nowrap" id="toast">
+<span id="toast-message"></span>
+</div>
+<script>
+    const overflowBtn = document.getElementById('overflow-btn');
+    const overflowMenu = document.getElementById('overflow-menu');
+
+    function toggleMenu(show) {
+      if (typeof show === 'boolean') {
+        overflowMenu.classList.toggle('hidden', !show);
+      } else {
+        overflowMenu.classList.toggle('hidden');
+      }
+    }
+
+    overflowBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu();
+    });
+
+    document.addEventListener('click', () => {
+      toggleMenu(false);
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2500);
+    }
+
+    function openDeleteModal() {
+      document.getElementById('delete-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-modal').classList.add('hidden');
+    }
+
+    function confirmDelete() {
+      closeDeleteModal();
+      showToast('Riwayat survei telah dihapus');
+    }
+  </script>
+</body></html>

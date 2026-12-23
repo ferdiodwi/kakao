@@ -1,0 +1,36 @@
+{
+  "apk": "dist/CocoaVision-0.3.0-debug.apk",
+  "bytes": 137354265,
+  "model_bytes": 12239947,
+  "model_matches_source": true,
+  "native_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "dex_files": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex"
+  ],
+  "unique_dex_classes": 29692,
+  "required_classes_present": [
+    "id/ac/cocoavision/MainActivity",
+    "id/ac/cocoavision/domain/BlockProcessingKt",
+    "id/ac/cocoavision/domain/GpsMatcher",
+    "id/ac/cocoavision/domain/LetterboxTransform",
+    "id/ac/cocoavision/inference/OnnxFruitDetector",
+    "id/ac/cocoavision/inference/VideoAnalyzer",
+    "androidx/core/content/FileProvider",
+    "androidx/camera/video/Recorder",
+    "ai/onnxruntime/OrtEnvironment"
+  ],
+  "block_counting_action_present": true,
+  "obsolete_row_counting_action_removed": true,
+  "application_id": "id.ac.cocoavision",
+  "version": "0.3.0",
+  "provider_authority_resolved": true,
+  "zip_crc_valid": true,
+  "signature_and_alignment_valid": true
+}

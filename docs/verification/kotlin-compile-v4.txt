@@ -1,0 +1,5 @@
+Resolved 121 modules, 69 Android libraries, 88 classpath entries.
+[0.002s][warning][perf,memops] Cannot use file /tmp/hsperfdata_ferdio/4 because it is locked by another process (errno = 11)
+app/src/main/java/id/ac/cocoavision/data/PhoneGps.kt:24:22: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) { }
+                     ^^^^^^^^^^^^^^^

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Panduan - CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s ease-out;
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-chevron {
+      transition: transform 0.2s ease-out;
+    }
+    .accordion-item[data-open="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-low dark:bg-inverse-surface flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="w-12 h-12 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<div class="flex items-center gap-2">
+<span class="text-headline-md font-headline-md font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">CocoaVision</span>
+<span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">Panduan</span>
+</div>
+</div>
+<button aria-label="Opsi lainnya" class="w-12 h-12 -mr-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="max-w-3xl mx-auto px-5 pt-4 pb-6 space-y-4">
+<!-- Page Header & Quick Intro -->
+<section class="space-y-2">
+<h1 class="text-headline-lg font-headline-lg text-on-surface">Panduan Penggunaan</h1>
+<p class="text-body-md font-body-md text-on-surface-variant">
+        Langkah praktis penggunaan CocoaVision di lapangan, mulai dari pemetaan pohon hingga estimasi tenaga kerja panen.
+      </p>
+</section>
+<!-- Search / Filter Bar -->
+<section class="space-y-3">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full h-12 pl-11 pr-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="guide-search" placeholder="Cari topik panduan..." type="text"/>
+</div>
+<!-- Category Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+<button class="filter-chip shrink-0 h-8 px-3.5 rounded-lg bg-secondary-container text-on-secondary-fixed text-label-md font-label-md flex items-center gap-1.5 transition-colors" data-filter="all" type="button">
+          Semua (8)
+        </button>
+<button class="filter-chip shrink-0 h-8 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-label-md font-label-md flex items-center gap-1.5 transition-colors" data-filter="persiapan" type="button">
+          Persiapan
+        </button>
+<button class="filter-chip shrink-0 h-8 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-label-md font-label-md flex items-center gap-1.5 transition-colors" data-filter="perekaman" type="button">
+          Perekaman
+        </button>
+<button class="filter-chip shrink-0 h-8 px-3.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface-variant text-label-md font-label-md flex items-center gap-1.5 transition-colors" data-filter="analisis" type="button">
+          Analisis &amp; GPS
+        </button>
+</div>
+</section>
+<!-- Accordion List -->
+<section class="space-y-3" id="accordion-list">
+<!-- 1. Pemetaan pohon menggunakan SW Maps -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="persiapan" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">1</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Pemetaan pohon menggunakan SW Maps</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Buka aplikasi <strong class="text-on-surface font-medium">SW Maps</strong> dan buat proyek baru sesuai nama kebun.</li>
+<li>Tambahkan layer titik (<span class="text-on-surface font-medium">Point Layer</span>) dengan atribut ID Pohon dan Blok.</li>
+<li>Berdiri tepat di dekat batang utama pohon kakao, tunggu akurasi GPS stabil (&lt; 5 meter), lalu rekam titik.</li>
+<li>Ekspor hasil pemetaan ke format <strong class="text-on-surface font-medium">CSV</strong> untuk diimpor ke CocoaVision.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+<!-- 2. Impor file CSV -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="persiapan" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">2</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Impor file CSV</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Masuk ke menu <strong class="text-on-surface font-medium">Kebun</strong> lalu pilih tombol <strong class="text-on-surface font-medium">Impor CSV</strong>.</li>
+<li>Pastikan file memiliki kolom wajib: <code class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-body-sm">tree_id</code>, <code class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-body-sm">latitude</code>, dan <code class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface text-body-sm">longitude</code>.</li>
+<li>Periksa pratinjau jumlah pohon yang terbaca sebelum menekan <strong class="text-on-surface font-medium">Simpan</strong>.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+<!-- 3. Memilih kebun dan blok -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="persiapan" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">3</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Memilih kebun dan blok</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Dari halaman <strong class="text-on-surface font-medium">Beranda</strong>, pilih nama kebun yang akan dipantau.</li>
+<li>Pilih blok spesifik untuk membatasi area deteksi agar perhitungan panen lebih akurat.</li>
+<li>Peta blok akan menampilkan seluruh titik pohon yang siap direkam.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+<!-- 4. Mengisi parameter panen -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="persiapan" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">4</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Mengisi parameter panen</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Isi <strong class="text-on-surface font-medium">kapasitas panen per pekerja</strong> (buah/hari) sesuai standar kebun.</li>
+<li>Tentukan <strong class="text-on-surface font-medium">jam kerja efektif</strong> harian dan target hari selesai panen.</li>
+<li>Parameter ini dapat disesuaikan kapan saja sebelum menyimpan laporan akhir.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+<!-- 5. Merekam sisi kanan dan sisi kiri (EXPANDED BY DEFAULT WITH DIAGRAM) -->
+<article class="accordion-item bg-surface-container-lowest border border-primary-container rounded-xl overflow-hidden" data-category="perekaman" data-open="true">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left bg-surface-container-low/60 hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">5</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Merekam sisi kanan dan sisi kiri</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-primary shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-3 border-t border-outline-variant/60 space-y-4">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Berdiri dengan jarak <strong class="text-on-surface font-medium">1,5 – 2 meter</strong> dari batang pohon kakao.</li>
+<li>Arahkan kamera ke <strong class="text-on-surface font-medium">Sisi Kiri</strong> kanopi terlebih dahulu, lalu tekan tombol rekam hingga indikator hijau muncul.</li>
+<li>Berpindah ke <strong class="text-on-surface font-medium">Sisi Kanan</strong> pohon yang sama untuk menangkap buah yang tersembunyi di balik batang.</li>
+<li>Sistem otomatis menggabungkan hasil kedua sisi untuk menghindari penghitungan ganda.</li>
+</ul>
+<!-- Simple Clean Diagram -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-4">
+<p class="text-label-md font-label-md text-on-surface-variant mb-3 text-center">Ilustrasi Posisi Perekaman (Tampak Atas)</p>
+<div class="flex items-center justify-between gap-2 max-w-sm mx-auto">
+<!-- Left Camera -->
+<div class="flex flex-col items-center gap-1.5 w-24">
+<div class="w-11 h-11 rounded-full bg-secondary-container text-primary flex items-center justify-center border border-outline-variant">
+<span class="material-symbols-outlined" data-icon="photo_camera">photo_camera</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">1. Sisi Kiri</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">1,5 – 2 m</span>
+</div>
+<!-- Arrow Left -->
+<span class="material-symbols-outlined text-primary" data-icon="arrow_forward">arrow_forward</span>
+<!-- Tree Center -->
+<div class="flex flex-col items-center gap-1.5">
+<div class="w-14 h-14 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center border-2 border-primary-container">
+<span class="material-symbols-outlined" data-icon="park">park</span>
+</div>
+<span class="text-label-sm font-label-sm text-primary font-semibold">Pohon Kakao</span>
+</div>
+<!-- Arrow Right -->
+<span class="material-symbols-outlined text-primary" data-icon="arrow_back">arrow_back</span>
+<!-- Right Camera -->
+<div class="flex flex-col items-center gap-1.5 w-24">
+<div class="w-11 h-11 rounded-full bg-secondary-container text-primary flex items-center justify-center border border-outline-variant">
+<span class="material-symbols-outlined" data-icon="photo_camera">photo_camera</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface">2. Sisi Kanan</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">1,5 – 2 m</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+<!-- 6. Memahami hasil deteksi -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="analisis" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">6</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Memahami hasil deteksi</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li><strong class="text-on-surface font-medium">Siap Panen (Matang):</strong> Buah berwarna kuning/oranye penuh dengan skor kepercayaan tinggi.</li>
+<li><strong class="text-on-surface font-medium">Belum Matang:</strong> Buah masih hijau atau setengah matang, tidak masuk hitungan panen saat ini.</li>
+<li><strong class="text-on-surface font-medium">Skor Kepercayaan:</strong> Persentase keyakinan model AI pada setiap kotak deteksi buah.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+<!-- 7. Menghitung kebutuhan tenaga kerja -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="analisis" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">7</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Menghitung kebutuhan tenaga kerja</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Total buah matang dibagi dengan <strong class="text-on-surface font-medium">kapasitas panen per pekerja</strong> menghasilkan estimasi hari-orang kerja (HOK).</li>
+<li>Aplikasi menampilkan rekomendasi jumlah pemanen dan perkiraan durasi jam kerja untuk blok tersebut.</li>
+<li>Hasil estimasi tersimpan otomatis di menu <strong class="text-on-surface font-medium">Riwayat</strong>.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+<!-- 8. Memahami keterbatasan akurasi GPS -->
+<article class="accordion-item bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden" data-category="analisis" data-open="false">
+<button class="accordion-trigger w-full min-h-[56px] px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-surface-container-low transition-colors" type="button">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-primary flex items-center justify-center shrink-0">
+<span class="text-label-lg font-label-lg">8</span>
+</div>
+<span class="text-title-md font-title-md text-on-surface">Memahami keterbatasan akurasi GPS</span>
+</div>
+<span class="material-symbols-outlined accordion-chevron text-on-surface-variant shrink-0" data-icon="expand_more">expand_more</span>
+</button>
+<div class="accordion-content">
+<div class="accordion-inner">
+<div class="px-4 pb-4 pt-1 border-t border-outline-variant/60 space-y-2.5">
+<ul class="space-y-2 text-body-md font-body-md text-on-surface-variant list-disc pl-5">
+<li>Kanopi pohon yang rapat dan cuaca mendung dapat menurunkan akurasi GPS hingga <strong class="text-on-surface font-medium">5–10 meter</strong>.</li>
+<li>Jika titik pohon di peta bergeser, gunakan pilihan <strong class="text-on-surface font-medium">Pilih Pohon Manual</strong> pada layar kamera.</li>
+<li>Selalu periksa nomor ID pohon di lapangan agar data panen tetap sesuai dengan bloknya.</li>
+</ul>
+</div>
+</div>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-20 bg-surface-container-low dark:bg-inverse-surface">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container dark:hover:bg-surface-variant rounded-full active:scale-95 transition-all duration-150" href="#beranda">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-label-md font-label-md mt-1">Beranda</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container dark:hover:bg-surface-variant rounded-full active:scale-95 transition-all duration-150" href="#kebun">
+<span class="material-symbols-outlined" data-icon="location_on">location_on</span>
+<span class="text-label-md font-label-md mt-1">Kebun</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container dark:hover:bg-surface-variant rounded-full active:scale-95 transition-all duration-150" href="#riwayat">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="text-label-md font-label-md mt-1">Riwayat</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-4 py-1 active:scale-95 transition-all duration-150" href="#panduan">
+<span class="material-symbols-outlined" data-icon="menu_book" data-weight="fill" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+<span class="text-label-md font-label-md mt-1 text-on-secondary-fixed">Panduan</span>
+</a>
+</nav>
+<script>
+    (function () {
+      const items = document.querySelectorAll('.accordion-item');
+      const searchInput = document.getElementById('guide-search');
+      const filterChips = document.querySelectorAll('.filter-chip');
+      let activeFilter = 'all';
+
+      // Accordion toggle
+      items.forEach((item) => {
+        const trigger = item.querySelector('.accordion-trigger');
+        trigger.addEventListener('click', () => {
+          const isOpen = item.getAttribute('data-open') === 'true';
+          item.setAttribute('data-open', isOpen ? 'false' : 'true');
+          if (!isOpen) {
+            item.classList.remove('border-outline-variant');
+            item.classList.add('border-primary-container');
+          } else {
+            item.classList.remove('border-primary-container');
+            item.classList.add('border-outline-variant');
+          }
+        });
+      });
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        items.forEach((item) => {
+          const category = item.getAttribute('data-category');
+          const text = item.textContent.toLowerCase();
+          const matchesCategory = activeFilter === 'all' || category === activeFilter;
+          const matchesQuery = !query || text.includes(query);
+          item.style.display = (matchesCategory && matchesQuery) ? '' : 'none';
+        });
+      }
+
+      // Search input
+      searchInput.addEventListener('input', applyFilters);
+
+      // Filter chips
+      filterChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.getAttribute('data-filter');
+          filterChips.forEach((c) => {
+            c.classList.remove('bg-secondary-container', 'text-on-secondary-fixed');
+            c.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          chip.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+          chip.classList.add('bg-secondary-container', 'text-on-secondary-fixed');
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+</body></html>

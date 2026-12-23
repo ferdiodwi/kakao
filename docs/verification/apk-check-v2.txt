@@ -1,0 +1,41 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+{
+  "apk": "dist/CocoaVision-0.2.0-debug.apk",
+  "bytes": 137338367,
+  "model_bytes": 12239947,
+  "model_matches_source": true,
+  "native_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "dex_files": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex"
+  ],
+  "unique_dex_classes": 29805,
+  "required_classes_present": [
+    "id/ac/cocoavision/MainActivity",
+    "id/ac/cocoavision/domain/GpsMatcher",
+    "id/ac/cocoavision/domain/LetterboxTransform",
+    "id/ac/cocoavision/inference/OnnxFruitDetector",
+    "id/ac/cocoavision/inference/VideoAnalyzer",
+    "androidx/core/content/FileProvider",
+    "androidx/camera/video/Recorder",
+    "ai/onnxruntime/OrtEnvironment"
+  ],
+  "application_id": "id.ac.cocoavision",
+  "version": "0.2.0",
+  "provider_authority_resolved": true,
+  "zip_crc_valid": true,
+  "signature_and_alignment_valid": true
+}

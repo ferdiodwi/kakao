@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CocoaVision — Rencana Panen</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Remove native number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-low flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-2">
+<button aria-label="Kembali" class="w-12 h-12 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" onclick="window.history.back()" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<h1 class="font-headline-md text-headline-md font-bold tracking-tight text-on-surface">Rencana Panen</h1>
+</div>
+<button aria-label="Menu lainnya" class="w-12 h-12 -mr-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="more_vert">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-5 pt-4 pb-8 flex flex-col gap-6">
+<!-- Section 1: Lokasi Kebun & Blok -->
+<section aria-labelledby="section-lokasi" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface" id="section-lokasi">Lokasi Panen</h2>
+<span class="font-label-sm text-label-sm text-on-secondary-container bg-secondary-container px-2.5 py-1 rounded-full">Langkah 1 dari 2</span>
+</div>
+<!-- Dropdown: Pilih kebun -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="select-kebun">Pilih kebun</label>
+<div class="relative">
+<select class="w-full h-12 pl-3.5 pr-10 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:border-2 focus:border-primary-container transition-colors" id="select-kebun">
+<option selected="" value="kaliwining">Kebun Percobaan Kaliwining</option>
+<option value="renteng">Kebun Renteng</option>
+<option value="jenggawah">Kebun Jenggawah</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<!-- Dropdown: Pilih blok -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant" for="select-blok">Pilih blok</label>
+<div class="relative">
+<select class="w-full h-12 pl-3.5 pr-10 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface appearance-none focus:outline-none focus:border-2 focus:border-primary-container transition-colors" id="select-blok">
+<option selected="" value="A">Blok A</option>
+<option value="B">Blok B</option>
+<option value="C">Blok C</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</div>
+</div>
+<!-- Info Strip -->
+<div class="bg-secondary-container rounded-lg px-3.5 py-3 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary-container shrink-0" data-icon="info">info</span>
+<p class="font-label-lg text-label-lg text-on-surface tabular-nums" id="blok-info-strip">6 Baris • 120 Pohon</p>
+</div>
+</section>
+<!-- Section 2: Parameter Panen -->
+<section aria-labelledby="section-parameter" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 flex flex-col gap-5">
+<div>
+<h2 class="font-title-md text-title-md text-on-surface" id="section-parameter">Parameter Panen</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Tentukan asumsi kerja untuk estimasi kebutuhan tenaga kerja.</p>
+</div>
+<!-- Input 1: Q -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="input-q">Q — Produktivitas pemanen</label>
+<div class="relative flex items-center">
+<input class="w-full h-12 pl-3.5 pr-36 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface tabular-nums focus:outline-none focus:border-2 focus:border-primary-container transition-colors" id="input-q" inputmode="numeric" min="1" placeholder="0" type="number" value="180"/>
+<span class="absolute right-3.5 font-label-md text-label-md text-on-surface-variant pointer-events-none">buah/orang/jam</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Rata-rata jumlah buah yang dipanen per pekerja per jam</p>
+</div>
+<!-- Input 2: T -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="input-t">T — Waktu kerja efektif</label>
+<div class="relative flex items-center">
+<input class="w-full h-12 pl-3.5 pr-24 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface tabular-nums focus:outline-none focus:border-2 focus:border-primary-container transition-colors" id="input-t" inputmode="decimal" max="24" min="1" placeholder="0" step="0.5" type="number" value="6"/>
+<span class="absolute right-3.5 font-label-md text-label-md text-on-surface-variant pointer-events-none">jam/hari</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Durasi kerja efektif di lapangan per hari</p>
+</div>
+<!-- Input 3: D -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="input-d">D — Target penyelesaian panen</label>
+<div class="relative flex items-center">
+<input class="w-full h-12 pl-3.5 pr-16 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-lg text-body-lg text-on-surface tabular-nums focus:outline-none focus:border-2 focus:border-primary-container transition-colors" id="input-d" inputmode="numeric" min="1" placeholder="0" type="number" value="2"/>
+<span class="absolute right-3.5 font-label-md text-label-md text-on-surface-variant pointer-events-none">hari</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Jumlah hari target untuk menyelesaikan blok ini</p>
+</div>
+</section>
+<!-- Bottom CTA -->
+<div class="mt-auto pt-2">
+<button class="w-full min-h-[48px] bg-primary-container text-on-primary rounded-lg font-label-lg text-label-lg flex items-center justify-center gap-2 hover:bg-primary active:scale-[0.98] transition-all duration-150" id="btn-lanjutkan" type="button">
+<span>Lanjutkan</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</main>
+<script>
+    const blokData = {
+      A: '6 Baris • 120 Pohon',
+      B: '8 Baris • 160 Pohon',
+      C: '5 Baris • 95 Pohon'
+    };
+
+    const selectBlok = document.getElementById('select-blok');
+    const infoStrip = document.getElementById('blok-info-strip');
+
+    selectBlok.addEventListener('change', (e) => {
+      const val = e.target.value;
+      infoStrip.textContent = blokData[val] || '6 Baris • 120 Pohon';
+    });
+
+    document.getElementById('btn-lanjutkan').addEventListener('click', () => {
+      const q = document.getElementById('input-q').value;
+      const t = document.getElementById('input-t').value;
+      const d = document.getElementById('input-d').value;
+      if (!q || !t || !d || Number(q) <= 0 || Number(t) <= 0 || Number(d) <= 0) {
+        return;
+      }
+      // Ready for navigation to next screen
+    });
+  </script>
+</body></html>

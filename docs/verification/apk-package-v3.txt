@@ -1,0 +1,31 @@
+RUN /home/ferdio/development/android-sdk/build-tools/35.0.0/aapt2 compile --dir /home/ferdio/Documents/KAKAO/app/src/main/res -o
+RUN /home/ferdio/development/android-sdk/build-tools/35.0.0/aapt2 link -o /home/ferdio/Documents/KAKAO/app/build/offline-verification/resources.apk --manifest
+RUN javac @/home/ferdio/Documents/KAKAO/app/build/offline-verification/javac.args
+RUN java -Xmx3g -cp /home/ferdio/.gradle/caches/modules-2/files-2.1/com.android.tools.build/builder/8.11.1/52ae05e99786bd491ad363825acbc2476c8b905/builder-8.11.1.jar com.android.tools.r8.D8
+Info: Stripped invalid locals information from 3 methods.
+Info in /home/ferdio/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:kotlinx/coroutines/flow/FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$10.class:
+Methods with invalid locals information:
+  java.lang.Object kotlinx.coroutines.flow.FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$10.collect(kotlinx.coroutines.flow.FlowCollector, kotlin.coroutines.Continuation)
+  Attempt to define local of type long as element$iv:java.lang.Object
+Info in /home/ferdio/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm/1.10.2/4a9f78ef49483748e2c129f3d124b8fa249dafbf/kotlinx-coroutines-core-jvm-1.10.2.jar:kotlinx/coroutines/flow/FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$9.class:
+Methods with invalid locals information:
+  java.lang.Object kotlinx.coroutines.flow.FlowKt__BuildersKt$asFlow$$inlined$unsafeFlow$9.collect(kotlinx.coroutines.flow.FlowCollector, kotlin.coroutines.Continuation)
+  Attempt to define local of type int as element$iv:java.lang.Object
+Info in /home/ferdio/Documents/KAKAO/app/build/offline-verification/dependencies/androidx.viewpager.viewpager-1.0.0/classes.jar:androidx/viewpager/widget/PagerTitleStrip.class:
+Methods with invalid locals information:
+  void androidx.viewpager.widget.PagerTitleStrip.updateTextPositions(int, float, boolean)
+  Information in locals-table is invalid with respect to the stack map table. Local refers to non-present stack map type for register: 37 with constraint INT.
+Info: Some warnings are typically a sign of using an outdated Java toolchain. To fix, recompile the source with an updated toolchain.
+RUN /home/ferdio/development/android-sdk/build-tools/35.0.0/zipalign -f -P 16 4
+RUN /home/ferdio/development/android-sdk/build-tools/35.0.0/apksigner sign --ks /home/ferdio/Documents/KAKAO/app/build/offline-verification/debug.keystore --ks-pass
+RUN /home/ferdio/development/android-sdk/build-tools/35.0.0/apksigner verify --verbose /home/ferdio/Documents/KAKAO/dist/CocoaVision-0.3.0-debug.apk
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+RUN /home/ferdio/development/android-sdk/build-tools/35.0.0/zipalign -c -P 16 4
+APK: /home/ferdio/Documents/KAKAO/dist/CocoaVision-0.3.0-debug.apk bytes= 137354265

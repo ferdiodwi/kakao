@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pengolahan Video - CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spin-slow 2.2s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface-container-low">
+<div class="flex justify-between items-center w-full px-4 h-16 max-w-2xl mx-auto">
+<div class="flex items-center gap-2">
+<button aria-label="Kembali" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md font-bold tracking-tight text-on-surface">Pengolahan Video</h1>
+</div>
+<button aria-label="Opsi lainnya" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-5 py-4 space-y-4 pb-8">
+<!-- Header Info Pill -->
+<div class="flex items-center justify-between bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-3">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">location_on</span>
+<span class="text-label-lg font-label-lg text-on-surface">Blok A • Baris 03 • Sisi Kanan &amp; Kiri</span>
+</div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+        Aktif
+      </span>
+</div>
+<!-- Overall Progress Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-4">
+<div class="flex items-center justify-between gap-4">
+<div class="space-y-1">
+<span class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Progres Keseluruhan</span>
+<div class="flex items-baseline gap-2">
+<span class="text-display-lg-mobile font-display-lg-mobile text-primary tabular-nums">68%</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Estimasi ~45 dtk</span>
+</div>
+<p class="text-body-md font-body-md text-on-surface-variant tabular-nums">1.420 / 2.080 frame diproses</p>
+</div>
+<!-- Circular Progress Indicator -->
+<div class="relative w-16 h-16 flex-shrink-0 flex items-center justify-center">
+<svg class="w-16 h-16 -rotate-90" viewbox="0 0 64 64">
+<circle class="stroke-surface-container-high" cx="32" cy="32" fill="none" r="27" stroke-width="6"></circle>
+<circle class="stroke-primary-container transition-all duration-500" cx="32" cy="32" fill="none" r="27" stroke-dasharray="169.65" stroke-dashoffset="54.29" stroke-linecap="round" stroke-width="6"></circle>
+</svg>
+<span class="material-symbols-outlined text-primary text-[22px] absolute">videocam</span>
+</div>
+</div>
+<!-- Linear Progress Bar -->
+<div class="w-full h-2.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-500" style="width: 68%;"></div>
+</div>
+<!-- Video Side Statuses (Bento 2-col) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+<div class="flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-lg px-3.5 py-2.5">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[20px]">sync</span>
+<span class="text-label-lg font-label-lg text-on-surface">Video Sisi Kanan: Diproses</span>
+</div>
+</div>
+<div class="flex items-center justify-between bg-surface-container-low border border-outline-variant rounded-lg px-3.5 py-2.5">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">schedule</span>
+<span class="text-label-lg font-label-lg text-on-surface-variant">Video Sisi Kiri: Antrean</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Live Frame Preview with Bounding Boxes -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">center_focus_strong</span>
+<h2 class="text-title-md font-title-md text-on-surface">Pratinjau Frame Saat Ini</h2>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-md tabular-nums">Frame #1.420</span>
+</div>
+<!-- Image Container with Bounding Boxes -->
+<div class="relative w-full aspect-video rounded-lg overflow-hidden border border-outline-variant bg-surface-container-high">
+<img alt="Pratinjau deteksi buah kakao pada frame video" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMOM_zm0V2c7tHA-Xjuqp0L_xx5CNUMdLF40D9XxfAyDQ75Uyg-2ww-JkJ3Z8JHubwpeMSavKtyp0tLUlrr_4UWn5UlWvjAYu--8du4EwBFmI8F1bPB5AWfyaQmysyvD6bcEh_qIJC5_rbIPXddtPN16GBY0CAUEhB0J5RAMYG1_dHP9J2t5KoFv4iys16e0Eu6QcVf8xKyeDY47CVemC9Z5DIpuxvCRP1AFN3rXY"/>
+<!-- Bounding Box 1: Matang (Green #35834B) -->
+<div class="absolute top-[22%] left-[18%] w-[22%] h-[42%] border-2 rounded-sm pointer-events-none" style="border-color: #35834B;">
+<span class="absolute -top-5 left-0 px-1.5 py-0.5 text-[11px] font-semibold text-on-primary rounded-t-sm whitespace-nowrap" style="background-color: #35834B;">
+            Matang 96%
+          </span>
+</div>
+<!-- Bounding Box 2: Mentah (Amber #C58A24) -->
+<div class="absolute top-[30%] left-[48%] w-[20%] h-[38%] border-2 rounded-sm pointer-events-none" style="border-color: #C58A24;">
+<span class="absolute -top-5 left-0 px-1.5 py-0.5 text-[11px] font-semibold text-on-primary rounded-t-sm whitespace-nowrap" style="background-color: #C58A24;">
+            Mentah 91%
+          </span>
+</div>
+<!-- Bounding Box 3: Busuk (Red #BD4545) -->
+<div class="absolute top-[48%] left-[72%] w-[16%] h-[30%] border-2 rounded-sm pointer-events-none" style="border-color: #BD4545;">
+<span class="absolute -top-5 left-0 px-1.5 py-0.5 text-[11px] font-semibold text-on-primary rounded-t-sm whitespace-nowrap" style="background-color: #BD4545;">
+            Busuk 88%
+          </span>
+</div>
+</div>
+<!-- Legend -->
+<div class="flex flex-wrap items-center gap-4 pt-1">
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm inline-block" style="background-color: #35834B;"></span>
+<span class="text-label-md font-label-md text-on-surface">Matang</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm inline-block" style="background-color: #C58A24;"></span>
+<span class="text-label-md font-label-md text-on-surface">Mentah</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="w-3 h-3 rounded-sm inline-block" style="background-color: #BD4545;"></span>
+<span class="text-label-md font-label-md text-on-surface">Busuk</span>
+</div>
+</div>
+</section>
+<!-- Step-by-Step Processing Stages List -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface">Tahapan Pemrosesan</h2>
+<span class="text-label-md font-label-md text-primary tabular-nums">3 dari 5</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<!-- Stage 1: Selesai -->
+<div class="flex items-center justify-between py-3 min-h-[56px] gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">1. Membaca video</span>
+</div>
+<span class="text-label-md font-label-md text-primary bg-primary-fixed/60 px-2.5 py-1 rounded-full flex-shrink-0">Selesai</span>
+</div>
+<!-- Stage 2: Selesai -->
+<div class="flex items-center justify-between py-3 min-h-[56px] gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<span class="text-body-md font-body-md font-medium text-on-surface">2. Deteksi buah kakao menggunakan YOLOv8</span>
+</div>
+<span class="text-label-md font-label-md text-primary bg-primary-fixed/60 px-2.5 py-1 rounded-full flex-shrink-0">Selesai</span>
+</div>
+<!-- Stage 3: Sedang berjalan -->
+<div class="flex items-center justify-between py-3 min-h-[56px] gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px] animate-spin-slow">progress_activity</span>
+</div>
+<span class="text-body-md font-body-md font-semibold text-primary">3. Pelacakan objek menggunakan ByteTrack</span>
+</div>
+<span class="text-label-md font-label-md text-on-primary bg-primary-container px-2.5 py-1 rounded-full flex-shrink-0">Sedang berjalan</span>
+</div>
+<!-- Stage 4: Menunggu -->
+<div class="flex items-center justify-between py-3 min-h-[56px] gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">hourglass_empty</span>
+</div>
+<span class="text-body-md font-body-md text-on-surface-variant">4. Menghitung ID unik buah matang</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-full flex-shrink-0">Menunggu</span>
+</div>
+<!-- Stage 5: Menunggu -->
+<div class="flex items-center justify-between py-3 min-h-[56px] gap-3">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">hourglass_empty</span>
+</div>
+<span class="text-body-md font-body-md text-on-surface-variant">5. Menyusun hasil</span>
+</div>
+<span class="text-label-md font-label-md text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-full flex-shrink-0">Menunggu</span>
+</div>
+</div>
+</section>
+</main>
+</body></html>

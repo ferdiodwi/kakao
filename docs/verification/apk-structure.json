@@ -1,0 +1,15 @@
+{
+  "apk_bytes": 15458347,
+  "zip_crc": "valid",
+  "dex_classes": {
+    "classes3.dex": 1001,
+    "classes2.dex": 7609,
+    "classes.dex": 17937
+  },
+  "duplicate_classes": 0,
+  "required_entry_classes": "present",
+  "main_dispatcher": "kotlinx.coroutines.android.AndroidDispatcherFactory",
+  "arm64_libraries": [
+    "lib/arm64-v8a/libandroidx.graphics.path.so"
+  ]
+}

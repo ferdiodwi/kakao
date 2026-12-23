@@ -1,0 +1,4 @@
+Resolved 121 modules, 68 Android libraries, 87 classpath entries.
+app/src/main/java/id/ac/cocoavision/data/PhoneGps.kt:24:22: warning: this declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) { }
+                     ^^^^^^^^^^^^^^^

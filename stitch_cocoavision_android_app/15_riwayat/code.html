@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Riwayat - CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-3">
+<button aria-label="Kembali" class="w-12 h-12 -ml-2 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md text-on-surface dark:text-inverse-on-surface tracking-tight font-bold">Riwayat</h1>
+</div>
+<button aria-label="Opsi lainnya" class="w-12 h-12 -mr-2 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-margin pt-space-sm pb-28 flex flex-col gap-space-md">
+<!-- Search Field -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-12 pl-11 pr-4 bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md border border-outline-variant rounded-lg focus:outline-none focus:border-2 focus:border-primary-container transition-colors" id="searchInput" placeholder="Cari riwayat" type="text"/>
+</div>
+<!-- Filter Chips -->
+<div class="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+<button class="min-h-[48px] py-2 flex items-center" id="chipKebun" onclick="toggleChip('kebun')" type="button">
+<span class="h-8 px-3 rounded-lg bg-secondary-container text-on-secondary-fixed font-label-md text-label-md flex items-center gap-1.5 border border-transparent transition-colors" id="chipKebunInner">
+<span class="material-symbols-outlined text-[18px]">forest</span>
+<span>Semua Kebun</span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</span>
+</button>
+<button class="min-h-[48px] py-2 flex items-center" id="chipTanggal" onclick="toggleChip('tanggal')" type="button">
+<span class="h-8 px-3 rounded-lg bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md flex items-center gap-1.5 border border-outline-variant transition-colors" id="chipTanggalInner">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span>Semua Tanggal</span>
+<span class="material-symbols-outlined text-[18px]">keyboard_arrow_down</span>
+</span>
+</button>
+</div>
+<!-- Survey Result Cards List -->
+<section aria-label="Daftar riwayat survei" class="flex flex-col gap-space-md" id="surveyList">
+<!-- Card 1 -->
+<article class="survey-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-3 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-kebun="Kebun Percobaan Kaliwining" data-tanggal="12 Okt 2025">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col gap-0.5">
+<h2 class="font-title-md text-title-md text-on-surface">Kebun Percobaan Kaliwining</h2>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="font-label-md text-label-md text-primary bg-secondary-container px-2 py-0.5 rounded">Blok A</span>
+<span>•</span>
+<span class="tabular-nums">12 Okt 2025</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<div class="h-px bg-outline-variant/60 w-full"></div>
+<div class="grid grid-cols-3 gap-2 pt-0.5">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Baris Selesai</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">6 Baris</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Buah Matang</span>
+<span class="font-title-md text-title-md text-primary tabular-nums">1.248</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Est. Tenaga</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">4 orang</span>
+</div>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="survey-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-3 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-kebun="Kebun Percobaan Kaliwining" data-tanggal="10 Okt 2025">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col gap-0.5">
+<h2 class="font-title-md text-title-md text-on-surface">Kebun Percobaan Kaliwining</h2>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="font-label-md text-label-md text-primary bg-secondary-container px-2 py-0.5 rounded">Blok C</span>
+<span>•</span>
+<span class="tabular-nums">10 Okt 2025</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<div class="h-px bg-outline-variant/60 w-full"></div>
+<div class="grid grid-cols-3 gap-2 pt-0.5">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Baris Selesai</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">8 Baris</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Buah Matang</span>
+<span class="font-title-md text-title-md text-primary tabular-nums">1.620</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Est. Tenaga</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">5 orang</span>
+</div>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="survey-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-3 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-kebun="Kebun Renteng Selatan" data-tanggal="08 Okt 2025">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col gap-0.5">
+<h2 class="font-title-md text-title-md text-on-surface">Kebun Renteng Selatan</h2>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="font-label-md text-label-md text-primary bg-secondary-container px-2 py-0.5 rounded">Blok B</span>
+<span>•</span>
+<span class="tabular-nums">08 Okt 2025</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<div class="h-px bg-outline-variant/60 w-full"></div>
+<div class="grid grid-cols-3 gap-2 pt-0.5">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Baris Selesai</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">5 Baris</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Buah Matang</span>
+<span class="font-title-md text-title-md text-primary tabular-nums">940</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Est. Tenaga</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">3 orang</span>
+</div>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="survey-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md flex flex-col gap-3 active:scale-[0.99] transition-transform duration-150 cursor-pointer" data-kebun="Kebun Sumber Asin" data-tanggal="04 Okt 2025">
+<div class="flex items-start justify-between gap-2">
+<div class="flex flex-col gap-0.5">
+<h2 class="font-title-md text-title-md text-on-surface">Kebun Sumber Asin</h2>
+<div class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<span class="font-label-md text-label-md text-primary bg-secondary-container px-2 py-0.5 rounded">Blok D</span>
+<span>•</span>
+<span class="tabular-nums">04 Okt 2025</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">chevron_right</span>
+</div>
+<div class="h-px bg-outline-variant/60 w-full"></div>
+<div class="grid grid-cols-3 gap-2 pt-0.5">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Baris Selesai</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">10 Baris</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Buah Matang</span>
+<span class="font-title-md text-title-md text-primary tabular-nums">2.115</span>
+</div>
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Est. Tenaga</span>
+<span class="font-title-md text-title-md text-on-surface tabular-nums">6 orang</span>
+</div>
+</div>
+</article>
+</section>
+<!-- Empty State (hidden by default) -->
+<div class="hidden flex-col items-center justify-center py-12 text-center gap-2" id="emptyState">
+<span class="material-symbols-outlined text-[40px] text-outline">history</span>
+<p class="font-title-md text-title-md text-on-surface">Tidak ada riwayat ditemukan</p>
+<p class="font-body-md text-body-md text-on-surface-variant">Coba ubah kata kunci pencarian atau filter kebun.</p>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Navigasi utama" class="bg-surface-container-low dark:bg-inverse-surface fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-20">
+<!-- Beranda -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container dark:hover:bg-surface-variant rounded-full transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-md font-label-md mt-1">Beranda</span>
+</a>
+<!-- Kebun -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container dark:hover:bg-surface-variant rounded-full transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">location_on</span>
+<span class="text-label-md font-label-md mt-1">Kebun</span>
+</a>
+<!-- Riwayat (Active) -->
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-4 py-1 transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="text-label-md font-label-md mt-1">Riwayat</span>
+</a>
+<!-- Panduan -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 hover:bg-surface-container dark:hover:bg-surface-variant rounded-full transition-all duration-150 active:scale-95" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-label-md font-label-md mt-1">Panduan</span>
+</a>
+</nav>
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const cards = document.querySelectorAll('.survey-card');
+    const emptyState = document.getElementById('emptyState');
+
+    searchInput.addEventListener('input', function () {
+      const query = this.value.toLowerCase().trim();
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+        if (text.includes(query)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+    });
+
+    function toggleChip(type) {
+      const kebunInner = document.getElementById('chipKebunInner');
+      const tanggalInner = document.getElementById('chipTanggalInner');
+      const target = type === 'kebun' ? kebunInner : tanggalInner;
+
+      const isSelected = target.classList.contains('bg-secondary-container');
+      if (isSelected) {
+        target.classList.remove('bg-secondary-container', 'text-on-secondary-fixed', 'border-transparent');
+        target.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+      } else {
+        target.classList.add('bg-secondary-container', 'text-on-secondary-fixed', 'border-transparent');
+        target.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+      }
+    }
+  </script>
+</body></html>

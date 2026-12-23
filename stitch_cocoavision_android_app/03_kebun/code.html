@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kebun — CocoaVision</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#414942",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed-dim": "#c1c9be",
+            "primary-fixed": "#baefcc",
+            "on-secondary-container": "#5f665e",
+            "secondary-fixed": "#dde5da",
+            "on-background": "#1a1c1a",
+            "on-secondary-fixed": "#161d17",
+            "on-primary-fixed": "#002111",
+            "error-container": "#ffdad6",
+            "surface-variant": "#e2e3df",
+            "outline": "#717972",
+            "outline-variant": "#c0c9c0",
+            "on-primary": "#ffffff",
+            "on-secondary-fixed-variant": "#414941",
+            "on-tertiary-fixed": "#370c13",
+            "on-primary-container": "#94c7a6",
+            "tertiary-fixed": "#ffdadc",
+            "tertiary-fixed-dim": "#fdb3b9",
+            "on-error-container": "#93000a",
+            "error": "#ba1a1a",
+            "primary-container": "#24543a",
+            "inverse-on-surface": "#f0f1ed",
+            "tertiary-container": "#713b41",
+            "on-tertiary-fixed-variant": "#6c373d",
+            "secondary-container": "#dde5da",
+            "surface-bright": "#f9faf6",
+            "on-primary-fixed-variant": "#1f5036",
+            "on-tertiary-container": "#f1a8ae",
+            "secondary": "#596058",
+            "primary": "#083d25",
+            "on-surface": "#1a1c1a",
+            "surface": "#f9faf6",
+            "inverse-primary": "#9fd2b0",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f3f4f0",
+            "primary-fixed-dim": "#9fd2b0",
+            "inverse-surface": "#2e312f",
+            "tertiary": "#56252b",
+            "surface-dim": "#d9dad7",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3df",
+            "surface-container": "#edeeea",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#38684c",
+            "background": "#f9faf6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2rem",
+            "margin": "1.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "gutter": "1rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "display-lg-mobile": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "display-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "label-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "display-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
+            "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-4 h-16">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Kembali" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-headline-md font-headline-md font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Kebun</h1>
+</div>
+<button aria-label="Opsi lainnya" class="w-12 h-12 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-margin pt-space-sm space-y-space-md">
+<!-- Search & Primary Action -->
+<section class="space-y-space-md">
+<!-- Search Field -->
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input aria-label="Cari kebun" class="w-full h-12 pl-12 pr-4 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-lg font-body-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-colors" id="search-kebun" placeholder="Cari kebun" type="search"/>
+</div>
+<!-- Primary Action Button: Tambah Kebun -->
+<button class="w-full min-h-[48px] bg-primary-container text-on-primary rounded-lg px-space-md flex items-center justify-center gap-space-sm font-label-lg text-label-lg hover:bg-primary active:scale-[0.98] transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+<span>Tambah Kebun</span>
+</button>
+</section>
+<!-- Summary Count -->
+<div class="flex items-center justify-between pt-space-xs">
+<span class="text-label-md font-label-md text-on-surface-variant" id="kebun-count">4 Kebun Tersimpan</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Diurutkan: Terbaru</span>
+</div>
+<!-- Saved Garden Cards List -->
+<section class="space-y-space-md" id="kebun-list">
+<!-- Card 1 -->
+<article class="kebun-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md" data-name="kebun percobaan kaliwining">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-space-xs">
+<h2 class="text-title-md font-title-md text-on-surface">Kebun Percobaan Kaliwining</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Diperbarui 12 Okt 2025</span>
+</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">
+            Aktif
+          </span>
+</div>
+<!-- Metrics Grid -->
+<div class="grid grid-cols-3 gap-space-sm bg-surface-container-low rounded-lg p-3">
+<div class="space-y-0.5">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Blok</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">6</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Baris</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">48</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Pohon</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">1.240</p>
+</div>
+</div>
+<!-- Card Action -->
+<div class="flex justify-end pt-space-xs">
+<button class="min-h-[48px] px-space-md border border-outline-variant rounded-lg text-primary-container font-label-lg text-label-lg hover:bg-surface-container active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-1.5" type="button">
+<span>Lihat Detail</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="kebun-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md" data-name="kebun rakyat jember">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-space-xs">
+<h2 class="text-title-md font-title-md text-on-surface">Kebun Rakyat Jember</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Diperbarui 09 Okt 2025</span>
+</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">
+            Aktif
+          </span>
+</div>
+<!-- Metrics Grid -->
+<div class="grid grid-cols-3 gap-space-sm bg-surface-container-low rounded-lg p-3">
+<div class="space-y-0.5">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Blok</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">4</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Baris</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">32</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Pohon</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">860</p>
+</div>
+</div>
+<!-- Card Action -->
+<div class="flex justify-end pt-space-xs">
+<button class="min-h-[48px] px-space-md border border-outline-variant rounded-lg text-primary-container font-label-lg text-label-lg hover:bg-surface-container active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-1.5" type="button">
+<span>Lihat Detail</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="kebun-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md" data-name="kebun mitra banyuwangi">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-space-xs">
+<h2 class="text-title-md font-title-md text-on-surface">Kebun Mitra Banyuwangi</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Diperbarui 04 Okt 2025</span>
+</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant text-label-sm font-label-sm">
+            Aktif
+          </span>
+</div>
+<!-- Metrics Grid -->
+<div class="grid grid-cols-3 gap-space-sm bg-surface-container-low rounded-lg p-3">
+<div class="space-y-0.5">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Blok</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">8</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Baris</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">64</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Pohon</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">1.920</p>
+</div>
+</div>
+<!-- Card Action -->
+<div class="flex justify-end pt-space-xs">
+<button class="min-h-[48px] px-space-md border border-outline-variant rounded-lg text-primary-container font-label-lg text-label-lg hover:bg-surface-container active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-1.5" type="button">
+<span>Lihat Detail</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="kebun-card bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md" data-name="kebun edukasi bondowoso">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="space-y-space-xs">
+<h2 class="text-title-md font-title-md text-on-surface">Kebun Edukasi Bondowoso</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Diperbarui 28 Sep 2025</span>
+</p>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">
+            Arsip
+          </span>
+</div>
+<!-- Metrics Grid -->
+<div class="grid grid-cols-3 gap-space-sm bg-surface-container-low rounded-lg p-3">
+<div class="space-y-0.5">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Blok</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">3</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Baris</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">20</p>
+</div>
+<div class="space-y-0.5 border-l border-outline-variant pl-3">
+<p class="text-label-sm font-label-sm text-on-surface-variant">Pohon</p>
+<p class="text-title-md font-title-md text-on-surface tabular-nums">510</p>
+</div>
+</div>
+<!-- Card Action -->
+<div class="flex justify-end pt-space-xs">
+<button class="min-h-[48px] px-space-md border border-outline-variant rounded-lg text-primary-container font-label-lg text-label-lg hover:bg-surface-container active:scale-[0.98] transition-all duration-150 inline-flex items-center gap-1.5" type="button">
+<span>Lihat Detail</span>
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</article>
+</section>
+<!-- Empty State (Hidden by default, shown when search has no match) -->
+<div class="hidden bg-surface-container-lowest border border-outline-variant rounded-xl p-space-xl text-center space-y-space-sm" id="empty-state">
+<span class="material-symbols-outlined text-[36px] text-on-surface-variant">search_off</span>
+<p class="text-title-md font-title-md text-on-surface">Kebun tidak ditemukan</p>
+<p class="text-body-md font-body-md text-on-surface-variant">Coba kata kunci lain atau tambahkan kebun baru.</p>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Navigasi Utama" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 h-20 bg-surface-container-low dark:bg-inverse-surface">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 min-h-[48px] hover:bg-surface-container dark:hover:bg-surface-variant rounded-full transition-all duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="text-label-md font-label-md mt-0.5">Beranda</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-4 py-1 min-h-[48px] transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<span class="text-label-md font-label-md mt-0.5">Kebun</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 min-h-[48px] hover:bg-surface-container dark:hover:bg-surface-variant rounded-full transition-all duration-150" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-label-md font-label-md mt-0.5">Riwayat</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-4 py-1 min-h-[48px] hover:bg-surface-container dark:hover:bg-surface-variant rounded-full transition-all duration-150" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="text-label-md font-label-md mt-0.5">Panduan</span>
+</a>
+</nav>
+<script>
+    const searchInput = document.getElementById('search-kebun');
+    const cards = document.querySelectorAll('.kebun-card');
+    const countLabel = document.getElementById('kebun-count');
+    const emptyState = document.getElementById('empty-state');
+
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const name = card.getAttribute('data-name') || '';
+        if (name.includes(query)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      countLabel.textContent = `${visibleCount} Kebun Tersimpan`;
+      if (visibleCount === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+    });
+  </script>
+</body></html>
