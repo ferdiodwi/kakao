@@ -1,0 +1,57 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+{
+  "apk": "dist/CocoaVision-0.6.0-debug.apk",
+  "bytes": 140754290,
+  "model_bytes": 12239947,
+  "model_matches_source": true,
+  "model_manifest_verified": true,
+  "stitch_brand_assets_match": true,
+  "native_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "dex_files": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex",
+    "classes4.dex"
+  ],
+  "unique_dex_classes": 30072,
+  "required_classes_present": [
+    "id/ac/cocoavision/MainActivity",
+    "id/ac/cocoavision/CocoaViewModel",
+    "id/ac/cocoavision/domain/Garden",
+    "id/ac/cocoavision/domain/GardenMap",
+    "id/ac/cocoavision/domain/FinalReport",
+    "id/ac/cocoavision/domain/GardenCsvKt",
+    "id/ac/cocoavision/domain/ProcessingQueueKt",
+    "id/ac/cocoavision/ui/ProcessingQueueScreenKt",
+    "id/ac/cocoavision/domain/LetterboxTransform",
+    "id/ac/cocoavision/inference/OnnxFruitDetector",
+    "id/ac/cocoavision/inference/VideoAnalyzer",
+    "id/ac/cocoavision/inference/SequentialVideoDecoder",
+    "id/ac/cocoavision/ui/GardenFlowKt",
+    "id/ac/cocoavision/ui/HarvestFlowKt",
+    "androidx/core/content/FileProvider",
+    "androidx/camera/video/Recorder",
+    "ai/onnxruntime/OrtEnvironment"
+  ],
+  "new_prd_actions_present": true,
+  "batch_recording_actions_present": true,
+  "manual_parameter_fields_present_without_trial_defaults": true,
+  "application_id": "id.ac.cocoavision",
+  "version": "0.6.0",
+  "no_internet_permission": true,
+  "provider_authority_resolved": true,
+  "zip_crc_valid": true,
+  "signature_and_alignment_valid": true
+}

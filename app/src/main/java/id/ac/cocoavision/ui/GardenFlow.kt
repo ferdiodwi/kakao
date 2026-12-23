@@ -75,11 +75,13 @@ fun GardenStats(blocks: Int, rows: Int, trees: Int) {
 }
 
 @Composable
-fun Dashboard(state: CocoaState, start: () -> Unit, add: () -> Unit, gardens: () -> Unit, detail: (String) -> Unit, resume: (String) -> Unit) {
+fun Dashboard(state: CocoaState, start: () -> Unit, add: () -> Unit, gardens: () -> Unit, detail: (String) -> Unit, resume: (String) -> Unit, queue: () -> Unit) {
     Page {
         PageHeading("Estimasi panen kakao", "Hitung kebutuhan tenaga kerja panen.")
         BrandImage("cocoa_photo", Modifier.fillMaxWidth().aspectRatio(1.8f).clip(MaterialTheme.shapes.medium), crop = true)
         PrimaryAction("Mulai Pemindaian", start, !state.busy, Icons.Outlined.Videocam)
+        SecondaryAction("Antrean Pengolahan Semua Blok", queue, !state.busy)
+        Text("Rekam semua blok terlebih dahulu, lalu proses pasangan video yang lengkap melalui antrean.", color = Muted, style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Data Kebun", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
             TextButton(gardens) { Text("Lihat semua") }

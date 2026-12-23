@@ -27,11 +27,13 @@ class OnnxFruitDetector(context: Context) : Closeable {
     private val buffer = ByteBuffer.allocateDirect(1 * 3 * 640 * 640 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     val modelBytes: Long
+    val modelSha256: String
 
     init {
         val bytes = context.assets.open("models/best.onnx").use { it.readBytes() }
         val manifest = context.assets.open("models/manifest.json").bufferedReader().use { org.json.JSONObject(it.readText()) }
-        require(manifest.getJSONObject("model").getString("sha256") == id.ac.cocoavision.sha256(bytes)) { "Checksum model ONNX berbeda dari manifest." }
+        modelSha256 = id.ac.cocoavision.sha256(bytes)
+        require(manifest.getJSONObject("model").getString("sha256") == modelSha256) { "Checksum model ONNX berbeda dari manifest." }
         modelBytes = bytes.size.toLong()
         session = OrtSession.SessionOptions().use { options ->
             options.setIntraOpNumThreads(2)

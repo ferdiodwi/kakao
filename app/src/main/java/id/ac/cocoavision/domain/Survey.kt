@@ -146,6 +146,7 @@ data class Observation(
     val configSnapshot: String? = null,
     val appVersion: String? = null,
     val deviceInfo: String? = null,
+    val parameterNote: String? = null,
 ) {
     val totalCounts: FruitCounts? get() {
         if (rows.size != expectedRows) return null

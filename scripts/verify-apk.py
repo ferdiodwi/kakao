@@ -5,7 +5,7 @@ import struct
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-apk = root / 'dist/CocoaVision-0.5.0-debug.apk'
+apk = root / 'dist/CocoaVision-0.6.0-debug.apk'
 build_tools = Path('/home/ferdio/development/android-sdk/build-tools/35.0.0')
 report = {'apk': str(apk.relative_to(root)), 'bytes': apk.stat().st_size}
 classes = set()
@@ -51,7 +51,7 @@ with ZipFile(apk) as archive:
             descriptor = get_string(u32(type_offset + class_type * 4))
             assert descriptor not in classes, descriptor
             classes.add(descriptor)
-    required = ['id/ac/cocoavision/MainActivity', 'id/ac/cocoavision/CocoaViewModel', 'id/ac/cocoavision/domain/Garden', 'id/ac/cocoavision/domain/GardenMap', 'id/ac/cocoavision/domain/FinalReport', 'id/ac/cocoavision/domain/GardenCsvKt',
+    required = ['id/ac/cocoavision/MainActivity', 'id/ac/cocoavision/CocoaViewModel', 'id/ac/cocoavision/domain/Garden', 'id/ac/cocoavision/domain/GardenMap', 'id/ac/cocoavision/domain/FinalReport', 'id/ac/cocoavision/domain/GardenCsvKt', 'id/ac/cocoavision/domain/ProcessingQueueKt', 'id/ac/cocoavision/ui/ProcessingQueueScreenKt',
                 'id/ac/cocoavision/domain/LetterboxTransform', 'id/ac/cocoavision/inference/OnnxFruitDetector',
                 'id/ac/cocoavision/inference/VideoAnalyzer', 'id/ac/cocoavision/inference/SequentialVideoDecoder', 'id/ac/cocoavision/ui/GardenFlowKt', 'id/ac/cocoavision/ui/HarvestFlowKt', 'androidx/core/content/FileProvider',
                 'androidx/camera/video/Recorder', 'ai/onnxruntime/OrtEnvironment']
@@ -62,15 +62,20 @@ with ZipFile(apk) as archive:
     for label in ['Mulai Pemindaian', 'Simpan Data Kebun', 'Simpan Hasil Baris', 'Simpan Hasil Blok', 'Tinjau rekaman', 'Rencana panen', 'Riwayat versi lama']:
         assert label.encode() in dex_content, label
     report['new_prd_actions_present'] = True
+    assert 'Lid/ac/cocoavision/domain/TrialHarvestParameters;' not in classes
+    for label in ['Proses Semua Rekaman Lengkap', 'Antrean Pengolahan Semua Blok', 'Rekam Blok Lain', 'Produktivitas Q *', 'Jam kerja efektif T *', 'Target penyelesaian D *', 'Membaca frame pertama']:
+        assert label.encode() in dex_content, label
+    report['batch_recording_actions_present'] = True
+    report['manual_parameter_fields_present_without_trial_defaults'] = True
 badging = subprocess.check_output([build_tools / 'aapt', 'dump', 'badging', apk], text=True)
 assert "name='id.ac.cocoavision'" in badging
-assert "versionCode='5'" in badging and "versionName='0.5.0'" in badging
+assert "versionCode='6'" in badging and "versionName='0.6.0'" in badging
 assert "launchable-activity: name='id.ac.cocoavision.MainActivity'" in badging
 manifest = subprocess.check_output([build_tools / 'aapt', 'dump', 'xmltree', apk, 'AndroidManifest.xml'], text=True)
 assert '${applicationId}' not in manifest
 assert 'id.ac.cocoavision.videos' in manifest
 report['application_id'] = 'id.ac.cocoavision'
-report['version'] = '0.5.0'
+report['version'] = '0.6.0'
 assert 'android.permission.INTERNET' not in manifest
 report['no_internet_permission'] = True
 report['provider_authority_resolved'] = True
@@ -78,6 +83,6 @@ report['zip_crc_valid'] = True
 subprocess.run([build_tools / 'apksigner', 'verify', '--verbose', apk], check=True)
 subprocess.run([build_tools / 'zipalign', '-c', '-P', '16', '4', apk], check=True)
 report['signature_and_alignment_valid'] = True
-output = root / 'docs/verification/apk-structure-v5.json'
+output = root / 'docs/verification/apk-structure-v6.json'
 output.write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report, indent=2))

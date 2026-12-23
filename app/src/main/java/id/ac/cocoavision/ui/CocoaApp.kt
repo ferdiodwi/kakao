@@ -41,7 +41,7 @@ fun CocoaApp(vm: CocoaViewModel = viewModel()) {
     var capturing by remember { mutableStateOf(false) }
     var gpsStatus by remember { mutableStateOf("tidak_dicatat") }
     val view = androidx.compose.ui.platform.LocalView.current
-    DisposableEffect(state.busy, route) { view.keepScreenOn = state.busy && route.startsWith("process/"); onDispose { view.keepScreenOn = false } }
+    DisposableEffect(state.busy, route) { view.keepScreenOn = state.busy && (route.startsWith("process/") || route == "queue"); onDispose { view.keepScreenOn = false } }
     var exportId by rememberSaveable { mutableStateOf<String?>(null) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         val id = exportId; if (uri != null && id != null) vm.export(id, uri)
@@ -67,6 +67,8 @@ fun CocoaApp(vm: CocoaViewModel = viewModel()) {
         route.startsWith("plan") -> "Rencana Panen"
         route == "review" -> "Tinjau Rekaman"
         route == "csv" -> "Validasi CSV"
+        route == "queue" -> "Antrean Pengolahan"
+        route.startsWith("saved/") -> "Rekaman Tersimpan"
         else -> "Tentang"
     }
     fun go(target: String) { nav.navigate(target) { launchSingleTop = true } }
@@ -93,7 +95,8 @@ fun CocoaApp(vm: CocoaViewModel = viewModel()) {
             }
             else if (state.loadFailed) Page { Notice("Data lokal belum dapat dibuka", "Data asli tetap dipertahankan. Coba buka ulang.", warning = true); PrimaryAction("Coba Lagi", vm::reload) }
             else NavHost(nav, "home", Modifier.weight(1f)) {
-                composable("home") { Dashboard(state, { go("plan") }, { go("add") }, { go("gardens") }, { go("garden/$it") }, ::showRows) }
+                composable("home") { Dashboard(state, { go("plan") }, { go("add") }, { go("gardens") }, { go("garden/$it") }, ::showRows, { go("queue") }) }
+                composable("queue") { ProcessingQueueScreen(state, vm::processAll, vm::cancel, ::showRows, { go("plan") }) }
                 composable("gardens") { GardenList(state.gardens, { go("add") }, { go("garden/$it") }) }
                 composable("history") { SessionHistory(state.sessions) { id ->
                     val s = state.sessions.first { it.id == id }; if (s.finalReport != null || s.mapVersionId == null) go("block/$id") else showRows(id)
@@ -115,16 +118,15 @@ fun CocoaApp(vm: CocoaViewModel = viewModel()) {
                     else GardenDetail(garden, state.busy, { go("add?garden=${garden.id}") }, { go("plan?garden=${garden.id}&block=${android.net.Uri.encode(it)}") })
                 }
                 composable("plan?garden={garden}&block={block}", arguments = listOf(navArgument("garden") { nullable = true; defaultValue = null }, navArgument("block") { nullable = true; defaultValue = null })) { back ->
-                    HarvestPlan(state.gardens, back.arguments?.getString("garden"), back.arguments?.getString("block"), state.busy, { go("add") }) { garden, block, p -> vm.createSession(garden, block, p, ::showRows) }
+                    HarvestPlan(state.gardens, state.sessions, back.arguments?.getString("garden"), back.arguments?.getString("block"), state.busy, { go("add") }, ::showRows) { garden, block, parameters -> vm.createSession(garden, block, parameters, ::showRows) }
                 }
                 composable("survey/{id}") { back ->
                     val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
                     if (s == null) MissingData { nav.popBackStack() }
                     else SurveyRows(s, state.busy, { row -> go(when {
                         row.totalCounts != null -> "rowresult/${s.id}/${row.id}"
-                        row.isReady -> "process/${s.id}/${row.id}"
                         else -> "prep/${s.id}/${row.id}/${if (row.right == null) Side.RIGHT else Side.LEFT}"
-                    }) }, { go("block/${s.id}") })
+                    }) }, { go("block/${s.id}") }, { go("queue") }, { go("plan?garden=${s.gardenId.orEmpty()}") })
                 }
                 composable("prep/{id}/{row}/{side}") { back ->
                     val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
@@ -148,8 +150,16 @@ fun CocoaApp(vm: CocoaViewModel = viewModel()) {
                     val pending = state.pending; val s = state.sessions.firstOrNull { it.id == pending?.sessionId }
                     val row = s?.rows?.firstOrNull { it.id == pending?.rowId }
                     ReviewRecording(pending, s, row, state.busy, { vm.acceptVideo { id, rowId, side ->
-                        nav.navigate(if (side == Side.RIGHT) "prep/$id/$rowId/${Side.LEFT}" else "process/$id/$rowId") { popUpTo("survey/$id"); launchSingleTop = true }
+                        nav.navigate(if (side == Side.RIGHT) "prep/$id/$rowId/${Side.LEFT}" else "saved/$id/$rowId") { popUpTo("survey/$id"); launchSingleTop = true }
                     } }, { vm.discardPending(); nav.popBackStack() })
+                }
+                composable("saved/{id}/{row}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
+                    val row = s?.rows?.firstOrNull { it.id == back.arguments?.getString("row") }
+                    if (s == null || row == null || !row.isReady) MissingData { nav.popBackStack() }
+                    else SavedPair(s, row,
+                        { next -> go("prep/${s.id}/${next.id}/${if (next.right == null) Side.RIGHT else Side.LEFT}") },
+                        { go("plan?garden=${s.gardenId.orEmpty()}") }, { go("queue") }, { showRows(s.id) })
                 }
                 composable("process/{id}/{row}") { back ->
                     val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }; val row = s?.rows?.firstOrNull { it.id == back.arguments?.getString("row") }

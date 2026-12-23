@@ -1,6 +1,6 @@
 # Catatan verifikasi CocoaVision
 
-Versi aktif **0.5.0**, mengikuti PRD dan Stitch. Lihat [PRD-IMPLEMENTATION-0.5.md](PRD-IMPLEMENTATION-0.5.md) untuk cakupan dan bukti terbaru. Bagian berikut adalah arsip; default dan alur lamanya tidak berlaku untuk sesi baru 0.5.
+Versi aktif **0.6.0**, menambahkan antrean lintas blok dengan Q/T/D tetap diisi pengguna tanpa nilai otomatis. Lihat [BATCH-0.6.md](BATCH-0.6.md) dan [implementasi PRD 0.5](PRD-IMPLEMENTATION-0.5.md). Bagian berikut adalah arsip versi sebelumnya.
 
 ## Arsip 0.4.0
 

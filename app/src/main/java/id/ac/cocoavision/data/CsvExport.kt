@@ -76,6 +76,7 @@ private fun mappedSurveyCsv(item: Observation): String {
         listOf("TK_final_orang", final?.workers), listOf("rumus", "ceil(total_matang_blok / (Q * T * D))"),
         listOf("model_sha256", item.modelId), listOf("config_id", item.configId), listOf("config_snapshot", item.configSnapshot),
         listOf("app_version", item.appVersion), listOf("device_info", item.deviceInfo),
+        listOf("parameter_note", item.parameterNote),
         listOf("batasan", "Kanan + kiri tanpa pencocokan buah antarvideo. Hitung ganda, buah tertutup, dan ID terputus dapat menimbulkan galat. GPS hanya dokumentasi lokasi perekam; tidak ada jumlah buah per pohon. Belum divalidasi terhadap sensus manual."),
         emptyList(), listOf("baris", "pohon_terpetakan", "status", "reviewed_at_epoch_ms", "matang", "mentah", "busuk"),
     )

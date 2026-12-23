@@ -1,4 +1,4 @@
-# CocoaVision — Android 0.5.0
+# CocoaVision — Android 0.6.0
 
 Aplikasi native **Kotlin + Jetpack Compose**, dirancang ulang mengikuti [PRD_CocoaVision.md](PRD_CocoaVision.md) dan referensi [Stitch](stitch_cocoavision_android_app). Tema hijau hutan, kartu putih, navigasi Beranda–Kebun–Riwayat–Panduan, serta logo dan foto memakai aset yang disediakan.
 
@@ -6,9 +6,9 @@ Aplikasi native **Kotlin + Jetpack Compose**, dirancang ulang mengikuti [PRD_Coc
 
 1. **Kebun → Tambah Kebun**: isi nama, pilih CSV SW Maps, cocokkan kolom, tinjau validasi, lalu simpan. Blok, baris, dan pohon dihitung dari data sebenarnya.
 2. Buka detail kebun untuk memeriksa peta titik offline dan daftar identitas. Pembaruan CSV membuat versi peta baru; sesi lama tetap memakai snapshot awal.
-3. **Mulai Pemindaian**: pilih kebun/blok, isi Q (buah/orang/jam), T (jam/hari), D (hari), lalu konfirmasi cakupan dan arah lintasan. Tidak ada angka produktivitas bawaan.
+3. **Mulai Pemindaian**: pilih kebun/blok, isi **Q (buah/orang/jam), T (jam/hari), D (hari)**, lalu konfirmasi cakupan/arah lintasan. Kolom dimulai kosong tanpa nilai otomatis. Q/T harus positif, T maksimal 24, D bilangan bulat positif. Parameter disimpan per sesi dan riwayat lama tetap utuh.
 4. Pilih baris. Rekam kanan dari awal ke akhir, tinjau, simpan; kemudian kiri dari akhir ke awal. Pemilihan video dari perangkat juga tersedia. Penggantian rekaman membatalkan hasil sisi terkait dan tinjauan baris.
-5. Proses pasangan video di HP. Semua frame hasil decoder diproses berurutan, stride 1. Tracker direset untuk setiap video. Tinjau hasil tiga kelas, lalu tekan **Simpan Hasil Baris**.
+5. Setelah kanan–kiri disimpan, lanjutkan merekam baris/blok berikutnya. Tidak ada deteksi otomatis saat menyimpan. Setelah seluruh perekaman selesai, buka **Antrean Pengolahan Semua Blok** dari Beranda, pilih pengamatan, lalu **Proses Semua Rekaman Lengkap**. Pasangan lengkap diproses satu per satu, hasil selesai dilewati, pasangan belum lengkap tetap menunggu. Semua frame diproses stride 1; tracker direset per video. Tinjau hasil tiga kelas, lalu **Simpan Hasil Baris**.
 6. Setelah semua baris ditinjau, **Selesaikan Blok → Simpan Hasil Blok**. Laporan final dikunci, tersedia di Riwayat dan bisa diekspor sebagai CSV.
 
 GPS bersifat opsional dan hanya mendokumentasikan posisi perekam. Sistem utama **tidak menghasilkan jumlah buah per pohon dari GPS**. ID pohon digunakan untuk dokumentasi dan cakupan peta; hitungan buah utama per baris dan blok. Data contoh pada gambar desain tidak dimasukkan ke penyimpanan pengguna.
@@ -39,9 +39,11 @@ Total kelas blok = seluruh baris dalam snapshot sesi
 TK = ceil(total matang blok / (Q × T × D))
 ```
 
+TK memakai Q/T/D yang tersimpan pada masing-masing sesi blok; antrean tidak menggabungkan blok menjadi satu laporan atau menerapkan satu parameter ke semua blok.
+
 Tidak ada pencocokan buah antar sisi. Buah yang terlihat dari dua sisi dapat dihitung dua kali, buah tertutup bisa terlewat, dan kehilangan tracking bisa menghasilkan ID baru. **Belum ada klaim akurasi atau validasi sensus.**
 
-Waktu inferensi mengukur `session.run`, mengabaikan 10 frame pertama per video. FPS pipeline memakai frame setelah pemanasan beserta waktu decode–preprocessing–inferensi–tracking untuk frame yang sama. Metrik video terlalu pendek ditampilkan kosong. Waktu keseluruhan dan ukuran model dicatat terpisah. Angka kinerja aktual baru muncul setelah pemrosesan nyata.
+Model dimuat sekali per antrean, sementara tracker/counter dibuat baru untuk setiap video. Progres menjelaskan pemuatan model, pembacaan frame pertama, deteksi pertama, dan penyimpanan. Waktu inferensi mengukur `session.run`, mengabaikan 10 frame pertama per video. FPS pipeline memakai frame setelah pemanasan beserta waktu decode–preprocessing–inferensi–tracking untuk frame yang sama. Durasi analisis per video tidak memasukkan pemuatan model bersama; timer antrean menampilkan waktu berjalan, bukan estimasi selesai. Belum ada pengukuran percepatan pada HP.
 
 ## Build dan pasang
 
@@ -53,10 +55,10 @@ Gunakan JDK 17, SDK Platform 36, dan Android Studio. Minimum Android 8/API 26.
 ```
 
 APK Gradle: `app/build/outputs/apk/debug/app-debug.apk`.
-APK debug hasil pemeriksaan lokal: [dist/CocoaVision-0.5.0-debug.apk](dist/CocoaVision-0.5.0-debug.apk).
+APK debug hasil pemeriksaan lokal: [dist/CocoaVision-0.6.0-debug.apk](dist/CocoaVision-0.6.0-debug.apk).
 
 ```sh
-adb install -r dist/CocoaVision-0.5.0-debug.apk
+adb install -r dist/CocoaVision-0.6.0-debug.apk
 adb shell am start -n id.ac.cocoavision/.MainActivity
 ```
 
@@ -68,7 +70,7 @@ ONNX Runtime Android 1.24.3 memakai AAR di akar proyek bila tersedia, atau depen
 
 CSV asli berada di `files/gardens/…/maps/…/source.csv`; video diterima berada di penyimpanan internal `files/videos`, video eksternal disalin saat diterima; audit track di `files/track-audits`. Berkas asli tidak ditimpa saat rekam ulang. Checksum menolak isi video sama yang digunakan pada sisi/baris lain dalam sesi.
 
-Setiap sisi yang berhasil diolah disimpan. Error/pembatalan tidak membuat hasil nol. Percobaan ulang dimulai dari awal dengan tracker baru dan mengganti hasil aktif. Pengolahan didukung saat aplikasi terbuka; layar dijaga menyala, berpindah ke latar membatalkan pekerjaan, dan sesi bisa dilanjutkan. Tidak ada layanan pengolahan latar atau pemulihan tepat di frame terakhir.
+Setiap sisi yang berhasil diolah disimpan. Satu baris gagal tidak membatalkan baris lain di antrean; kegagalan menyimpan data dapat menghentikan antrean agar hasil tidak hilang diam-diam. Error/pembatalan tidak membuat hasil nol. Menjalankan antrean lagi melewati hasil yang sudah selesai dan mengulang sisi yang belum selesai dari awal dengan tracker baru. Proses ulang manual per baris tetap mengganti kedua hasil sisi. Pengolahan didukung saat aplikasi terbuka; layar dijaga menyala dan berpindah ke latar membatalkan pekerjaan. Antrean dibentuk ulang dari rekaman tersimpan setelah aplikasi dibuka kembali; tidak otomatis berjalan di latar atau melanjutkan frame terakhir.
 
 Kamera dan lokasi diminta saat digunakan, tanpa audio, izin internet, atau izin seluruh penyimpanan. Mencopot aplikasi/menghapus data aplikasi menghapus data lokal. Ekspor CSV merupakan laporan, bukan cadangan video/arsip yang dapat diimpor kembali.
 
@@ -79,4 +81,4 @@ python3 scripts/verify-domain.py
 python3 scripts/verify-model.py --runtime-jar /lokasi/onnxruntime-1.24.3.jar
 ```
 
-Lihat [docs/PRD-IMPLEMENTATION-0.5.md](docs/PRD-IMPLEMENTATION-0.5.md) untuk cakupan, bukti pemeriksaan, dan pengujian perangkat yang masih diperlukan. Catatan sebelum perombakan tersedia di [arsip README 0.4](docs/README-0.4.0-arsip.md).
+Lihat [perubahan versi 0.6](docs/BATCH-0.6.md) dan [implementasi PRD 0.5](docs/PRD-IMPLEMENTATION-0.5.md) untuk cakupan, bukti pemeriksaan, dan uji perangkat yang masih diperlukan. Catatan sebelum perombakan tersedia di [arsip README 0.4](docs/README-0.4.0-arsip.md).

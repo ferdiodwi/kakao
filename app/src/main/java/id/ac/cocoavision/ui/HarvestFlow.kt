@@ -24,19 +24,22 @@ import id.ac.cocoavision.inference.AnalysisProgress
 const val COUNTING_LIMIT = "Hitungan kanan + kiri tanpa pencocokan buah antarvideo. Buah dapat terhitung dua kali, terlewat karena tertutup, atau mendapat ID baru saat tracking terputus. Hasil perlu dibandingkan dengan sensus manual."
 
 @Composable
-fun HarvestPlan(gardens: List<Garden>, initialGarden: String?, initialBlock: String?, busy: Boolean, add: () -> Unit, create: (String, String, HarvestParameters) -> Unit) {
+fun HarvestPlan(gardens: List<Garden>, sessions: List<Observation>, initialGarden: String?, initialBlock: String?, busy: Boolean, add: () -> Unit, resume: (String) -> Unit, create: (String, String, HarvestParameters) -> Unit) {
     val active = gardens.filter { it.archivedAt == null && it.activeMap != null }
     if (active.isEmpty()) { Page { PageHeading("Rencana panen"); Notice("Tambahkan kebun terlebih dahulu", "Impor CSV pemetaan agar cakupan blok dan baris tersedia."); PrimaryAction("Tambah Kebun", add, !busy) }; return }
     var gardenId by rememberSaveable { mutableStateOf(initialGarden?.takeIf { id -> active.any { it.id == id } } ?: active.first().id) }
     val garden = active.firstOrNull { it.id == gardenId } ?: active.first()
     val map = requireNotNull(garden.activeMap)
     var block by rememberSaveable(map.id) { mutableStateOf(initialBlock?.takeIf { it in map.blocks } ?: map.blocks.first()) }
-    var q by rememberSaveable { mutableStateOf("") }; var t by rememberSaveable { mutableStateOf("") }; var d by rememberSaveable { mutableStateOf("") }
     var checked by rememberSaveable(map.id, block) { mutableStateOf(false) }
+    var q by rememberSaveable { mutableStateOf("") }
+    var t by rememberSaveable { mutableStateOf("") }
+    var d by rememberSaveable { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val existing = sessions.firstOrNull { it.gardenId == garden.id && it.block == block && it.mapVersionId == map.id && it.finalReport == null && it.archivedAt == null }
     val trees = map.trees.filter { it.block == block }
     Page {
-        PageHeading("Rencana panen", "Tentukan lokasi dan parameter tenaga kerja.")
+        PageHeading("Rencana perekaman", "Pilih blok. Rekam seluruh baris sekarang, proses nanti.")
         Panel {
             Text("Lokasi pemindaian", style = MaterialTheme.typography.titleMedium)
             Choice("Kebun", garden.name, active.map { "${it.name} · ${it.id.take(6)}" }, !busy) { selection -> gardenId = active.first { "${it.name} · ${it.id.take(6)}" == selection }.id }
@@ -46,27 +49,33 @@ fun HarvestPlan(gardens: List<Garden>, initialGarden: String?, initialBlock: Str
         }
         Panel {
             Text("Parameter tenaga kerja", style = MaterialTheme.typography.titleMedium)
-            Text("Isi berdasarkan pengukuran atau kondisi kerja kebun. Tidak ada nilai baku otomatis.", color = Muted, style = MaterialTheme.typography.bodyMedium)
+            Text("Isi berdasarkan pengukuran atau kondisi kerja kebun. Tidak ada nilai otomatis.", color = Muted, style = MaterialTheme.typography.bodyMedium)
             Input(q, { q = it; error = null }, "Produktivitas Q *", "buah / orang / jam", KeyboardType.Decimal, enabled = !busy)
             Input(t, { t = it; error = null }, "Jam kerja efektif T *", "jam / hari · maksimal 24", KeyboardType.Decimal, enabled = !busy)
             Input(d, { d = it; error = null }, "Target penyelesaian D *", "hari · bilangan bulat positif", KeyboardType.Number, enabled = !busy)
         }
+        existing?.let { old -> Panel {
+            Text("Pengamatan blok masih tersimpan", style = MaterialTheme.typography.titleMedium)
+            Text("${dateLabel(old.createdAt)} · ${old.uploadedVideos}/${old.expectedVideos} video", color = Muted)
+            Text("Parameter sesi tersimpan: Q ${decimalLabel(old.parameters.productivity)}, T ${decimalLabel(old.parameters.hoursPerDay)}, D ${old.parameters.targetDays}.", color = Muted, style = MaterialTheme.typography.bodySmall)
+            PrimaryAction("Lanjutkan Pengamatan Tersimpan", { resume(old.id) }, !busy)
+        } }
         Notice("Periksa urutan lintasan", "Kanan: pohon awal → akhir. Kiri: pohon akhir → awal. Jika CSV tidak memuat urutan, tentukan titik awal dan akhir di lapangan dari daftar ID; urutan geografis tidak ditebak.")
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked, { checked = it }, enabled = !busy)
             Text("Cakupan blok dan arah lintasan sudah saya periksa.", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        PrimaryAction("Lanjutkan", {
-            val params = HarvestParameters(parseDecimal(q) ?: Double.NaN, parseDecimal(t) ?: Double.NaN, d.trim().toIntOrNull() ?: 0)
-            error = params.validate()
-            if (error == null) create(garden.id, block, params)
+        PrimaryAction(if (existing == null) "Mulai Rekam Blok" else "Buat Pengamatan Baru", {
+            val parameters = HarvestParameters(parseDecimal(q) ?: Double.NaN, parseDecimal(t) ?: Double.NaN, d.trim().toIntOrNull() ?: 0)
+            error = parameters.validate()
+            if (error == null) create(garden.id, block, parameters)
         }, !busy && checked, Icons.AutoMirrored.Outlined.ArrowForward)
     }
 }
 
 @Composable
-fun SurveyRows(session: Observation, busy: Boolean, open: (RowSurvey) -> Unit, finish: () -> Unit) {
+fun SurveyRows(session: Observation, busy: Boolean, open: (RowSurvey) -> Unit, finish: () -> Unit, queue: () -> Unit, anotherBlock: () -> Unit) {
     Page {
         Panel {
             Text(session.farm, style = MaterialTheme.typography.bodySmall, color = Muted)
@@ -78,6 +87,11 @@ fun SurveyRows(session: Observation, busy: Boolean, open: (RowSurvey) -> Unit, f
             LinearProgressIndicator(progress = { if (session.expectedRows > 0) session.completedRows.toFloat() / session.expectedRows else 0f }, modifier = Modifier.fillMaxWidth())
         }
         if (session.snapshotTrees.isNotEmpty()) MapPlot(session.snapshotTrees)
+        if (session.finalReport == null) {
+            Notice("Kumpulkan rekaman terlebih dahulu", "Simpan kanan–kiri setiap baris, lalu lanjutkan blok lain. Setelah perekaman selesai, jalankan antrean lintas blok dari Beranda.")
+            SecondaryAction("Rekam Blok Lain", anotherBlock, !busy)
+            PrimaryAction("Buka Antrean Pengolahan", queue, !busy, Icons.Outlined.PlayArrow)
+        }
         Text("Daftar baris pohon", style = MaterialTheme.typography.titleLarge)
         session.rows.forEach { row ->
             Panel {
@@ -94,7 +108,7 @@ fun SurveyRows(session: Observation, busy: Boolean, open: (RowSurvey) -> Unit, f
                     }
                 }
                 if (row.totalCounts != null) SecondaryAction("Lihat Hasil", { open(row) }, !busy)
-                else PrimaryAction(if (row.right == null) "Mulai Rekam" else "Lanjutkan", { open(row) }, !busy, Icons.Outlined.Videocam)
+                else PrimaryAction(if (row.isReady) "Lihat Rekaman" else if (row.right == null) "Mulai Rekam" else "Lanjutkan Rekam", { open(row) }, !busy, Icons.Outlined.Videocam)
                 row.lastError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         }
@@ -182,8 +196,11 @@ fun ProcessingView(row: RowSurvey, busy: Boolean, progress: AnalysisProgress?, s
             Text(if (busy) "Sedang mengolah…" else if (row.totalCounts != null) "Pengolahan selesai" else "Siap mengolah dua sisi", style = MaterialTheme.typography.titleLarge)
             if (progress != null) {
                 Text("Video ${progress.videoIndex}/${progress.videoCount} · Sisi ${progress.side}")
-                LinearProgressIndicator(progress = { progress.overallFraction }, modifier = Modifier.fillMaxWidth())
-                Text("${progress.frame} frame diproses · perkiraan ${progress.frames} frame", color = Muted)
+                Text(progress.phase, color = Forest, style = MaterialTheme.typography.bodyMedium)
+                if (progress.frames > 0) {
+                    LinearProgressIndicator(progress = { progress.overallFraction }, modifier = Modifier.fillMaxWidth())
+                    Text("${progress.frame} frame diproses · perkiraan ${progress.frames} frame", color = Muted)
+                } else LinearProgressIndicator(Modifier.fillMaxWidth())
             } else if (busy) { LinearProgressIndicator(Modifier.fillMaxWidth()); Text("Menyiapkan model atau menyimpan hasil…", color = Muted) }
             else Text("Kanan lalu kiri, dengan ID pelacakan baru pada setiap video.", color = Muted)
             Side.entries.forEach { side -> Text("${side.label}: ${row.video(side)?.analysis?.let { "${it.metrics.processedFrames} frame selesai" } ?: "menunggu pengolahan"}", style = MaterialTheme.typography.bodyMedium) }
@@ -281,6 +298,7 @@ fun BlockReport(session: Observation, busy: Boolean, finish: () -> Unit, export:
             Detail("Q · produktivitas", "${decimalLabel(p.productivity)} buah / orang / jam")
             Detail("T · jam kerja efektif", "${decimalLabel(p.hoursPerDay)} jam / hari")
             Detail("D · target penyelesaian", "${p.targetDays} hari")
+            session.parameterNote?.let { Text(it, color = Muted, style = MaterialTheme.typography.bodySmall) }
             HorizontalDivider()
             Text("TK = ceil(total matang / (Q × T × D))", fontWeight = FontWeight.SemiBold)
             final?.let { Text("ceil(${it.counts.ripe} / (${decimalLabel(p.productivity)} × ${decimalLabel(p.hoursPerDay)} × ${p.targetDays})) = ${it.workers} orang", color = Forest) }
@@ -352,7 +370,7 @@ fun ProductGuide(about: Boolean = false) {
     Page {
         if (about) {
             BrandImage("logo", Modifier.size(96.dp).align(Alignment.CenterHorizontally))
-            PageHeading("CocoaVision", "Prototipe Android · versi 0.5.0")
+            PageHeading("CocoaVision", "Prototipe Android · versi 0.6.0")
             Panel {
                 Text("Pengembangan Sistem Computer Vision Berbasis Deep Learning untuk Estimasi Tenaga Kerja Panen Menggunakan Mobile Android (Kakao).")
                 Text("Kotlin · Jetpack Compose · YOLOv8 ONNX · ByteTrack Kotlin eksperimental", color = Muted, style = MaterialTheme.typography.bodyMedium)
@@ -364,9 +382,9 @@ fun ProductGuide(about: Boolean = false) {
             listOf(
                 "1. Petakan kebun" to "Catat pohon di SW Maps. Ekspor CSV UTF-8 dengan blok, baris, ID pohon, latitude, longitude. Tambahkan urutan pohon dan ketelitian GPS jika tersedia.",
                 "2. Impor data kebun" to "Buka Kebun → Tambah Kebun. Pilih CSV, cocokkan kolom, periksa kesalahan dan peringatan. ID pohon harus unik dalam kombinasi blok dan baris.",
-                "3. Buat rencana panen" to "Pilih kebun dan blok. Masukkan Q dalam buah/orang/jam, T dalam jam/hari, D dalam hari berdasarkan pengukuran atau rencana lapangan. Periksa cakupan dan arah lintasan.",
+                "3. Buat rencana perekaman" to "Pilih kebun dan blok. Isi Q dalam buah/orang/jam, T dalam jam/hari, dan D dalam hari berdasarkan kondisi kerja kebun. Kolom dimulai kosong tanpa nilai otomatis. Sesi lama mempertahankan parameter sebelumnya.",
                 "4. Rekam kanan dan kiri" to "Untuk setiap baris, rekam sisi kanan dari awal ke akhir, lalu sisi kiri dari akhir ke awal. Jalan perlahan, hindari guncangan dan buah tertutup. Tinjau dan simpan setiap rekaman.",
-                "5. Olah dan periksa" to "Jalankan pengolahan kedua sisi. Biarkan aplikasi terbuka. Tinjau hasil tiga kelas, lalu tekan Simpan Hasil Baris. Pembatalan atau error dapat dicoba ulang dari awal.",
+                "5. Olah dan periksa" to "Kumpulkan video seluruh blok terlebih dahulu. Buka Antrean Pengolahan, pilih pengamatan, lalu Proses Semua Rekaman Lengkap. Pasangan belum lengkap dilewati, hasil selesai tidak diulang. Biarkan aplikasi terbuka. Tinjau hasil tiap baris dan tekan Simpan Hasil Baris.",
                 "6. Selesaikan blok" to "Setelah seluruh baris diperiksa, simpan laporan blok. Hanya total buah matang yang dipakai untuk TK = ceil(M / (Q × T × D)). Hasil dibulatkan ke atas dalam satuan orang.",
             ).forEach { (title, body) -> Panel { Text(title, style = MaterialTheme.typography.titleMedium); Text(body, style = MaterialTheme.typography.bodyMedium, color = Muted) } }
             Notice("GPS bersifat opsional", "GPS perekam hanya mendokumentasikan posisi. Titik peta tidak dipakai untuk mengatribusikan buah ke pohon; jarak tanam 4 meter tidak menjamin GPS HP dapat membedakan pohon.")
