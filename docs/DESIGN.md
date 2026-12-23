@@ -1,5 +1,7 @@
 # Arah tampilan CocoaVision
 
+**Versi 0.5 memakai PRD_CocoaVision.md dan folder stitch_cocoavision_android_app sebagai acuan aktif.** Implementasi baru memakai sans Android, hijau #24543A, latar #F8F9F5, kartu putih, navigasi empat tab termasuk Kebun, dan aset logo/foto dari Stitch. Catatan berikut dipertahankan sebagai arsip desain sebelum perombakan. Lihat [implementasi 0.5](PRD-IMPLEMENTATION-0.5.md).
+
 Acuan: mockup CocoaVision dalam proposal Rev10 yang diberikan pengguna. Tampilan merupakan aplikasi lapangan untuk mahasiswa dan pengamat kebun, dengan bahasa Indonesia dan warna hijau serta cokelat kakao.
 
 ENERGY 2 / RHYTHM 2 / MOTION 1.

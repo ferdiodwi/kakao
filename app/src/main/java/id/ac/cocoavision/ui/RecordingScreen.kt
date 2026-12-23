@@ -13,6 +13,9 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.*
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,7 +38,7 @@ import id.ac.cocoavision.domain.Side
 import java.io.File
 
 @Composable
-fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, List<GpsSample>, () -> Unit) -> Unit, onDone: () -> Unit, onCaptureActive: (Boolean) -> Unit) {
+fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, List<GpsSample>, () -> Unit) -> Unit, onDone: () -> Unit, onCaptureActive: (Boolean) -> Unit, onGpsStatus: (String) -> Unit = {}) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var hasCamera by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
@@ -52,12 +55,13 @@ fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, Lis
     var finalizing by remember { mutableStateOf(false) }
     var elapsedMs by remember { mutableLongStateOf(0L) }
     var gpsCount by remember { mutableIntStateOf(0) }
-    var includeGps by rememberSaveable(row.id, side) { mutableStateOf(row.assignmentMode == AssignmentMode.GPS && row.treeLocations.size == row.treeCount) }
+    var includeGps by rememberSaveable(row.id, side) { mutableStateOf(false) }
+    var allowNoGps by rememberSaveable(row.id, side) { mutableStateOf(false) }
     val samples = remember { mutableListOf<GpsSample>() }
     val gps = rememberLiveGps(enabled = includeGps) { location ->
         if (recordingStartedNs > 0 && recording != null) {
             val offset = (location.elapsedRealtimeNanos - recordingStartedNs) / 1_000_000
-            if (offset >= 0 && (samples.isEmpty() || offset > samples.last().timeMs)) {
+            if (offset >= 0 && (samples.isEmpty() || offset - samples.last().timeMs >= 900)) {
                 samples += GpsSample(offset, location.latitude, location.longitude,
                     location.accuracy.takeIf { location.hasAccuracy() && it > 0 }?.toDouble())
                 gpsCount = samples.size
@@ -65,6 +69,7 @@ fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, Lis
         }
     }
     val saveCallback by rememberUpdatedState(onSave)
+    val gpsStatusCallback by rememberUpdatedState(onGpsStatus)
     val activeCallback by rememberUpdatedState(onCaptureActive)
     SideEffect { activeCallback(recording != null || finalizing) }
     DisposableEffect(hasCamera, owner) {
@@ -95,24 +100,35 @@ fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, Lis
     BackHandler(enabled = recording != null || finalizing) {
         if (!finalizing) { finalizing = true; recording?.stop() }
     }
-    Page {
-        PageHeading("${row.name} · Sisi ${side.label.lowercase()}", "Rekam satu pohon utama secara berurutan. Tetap di halaman ini selama merekam.")
-        if (!hasCamera) PrimaryAction("Izinkan kamera", { permission.launch(Manifest.permission.CAMERA) })
-        else AndroidView(factory = { preview }, modifier = Modifier.fillMaxWidth().height(230.dp))
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("Baris ${row.name} · Sisi ${side.label}", style = MaterialTheme.typography.titleMedium)
+        Box(Modifier.fillMaxWidth().weight(1f).clip(MaterialTheme.shapes.medium).background(Color.Black)) {
+            if (!hasCamera) Box(Modifier.align(Alignment.Center).padding(20.dp)) { PrimaryAction("Izinkan kamera", { permission.launch(Manifest.permission.CAMERA) }) }
+            else AndroidView(factory = { preview }, modifier = Modifier.fillMaxSize())
+            Surface(color = Color.Black.copy(alpha = .65f), contentColor = Color.White, shape = MaterialTheme.shapes.small, modifier = Modifier.align(Alignment.TopStart).padding(12.dp)) {
+                Text("${if (recording != null) "● REC" else "Kamera"}  ${timeLabel(elapsedMs)}", Modifier.padding(10.dp), style = MaterialTheme.typography.labelLarge)
+            }
+            Text("${if (side == Side.RIGHT) "Awal → akhir" else "Akhir → awal"} · target 1080p / 30 FPS", Modifier.align(Alignment.BottomStart).padding(12.dp), color = Color.White, style = MaterialTheme.typography.labelMedium)
+        }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Sertakan GPS untuk rincian per pohon", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text("Dokumentasi lokasi GPS", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(checked = includeGps, onCheckedChange = { includeGps = it }, enabled = !busy && recording == null && !finalizing)
         }
         if (includeGps) {
-            LiveGpsPanel(gps)
-            if (row.treeLocations.size != row.treeCount) Notice("Koordinat pohon belum lengkap", "Video tetap dapat dipakai untuk total lahan. Lengkapi koordinat jika ingin rincian per pohon.", warning = true)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (gps.fix != null && gps.error == null) "GPS: ${gps.fix.accuracy} m · $gpsCount sampel" else "GPS belum tersedia · $gpsCount sampel", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Muted)
+                if (!gps.permitted) TextButton(gps.requestPermission) { Text("Izinkan") }
+            }
+            if (gps.fix == null || !gps.permitted || gps.error != null || (gps.ageMs ?: Long.MAX_VALUE) > 3000) Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(allowNoGps, { allowNoGps = it }, enabled = recording == null && !finalizing)
+                Text("Lanjut merekam meskipun lokasi belum tersedia.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            }
         }
-        Text("Durasi: ${timeLabel(elapsedMs)} · $gpsCount posisi GPS", style = MaterialTheme.typography.titleMedium)
-        Text("Acuan penelitian 1080p, 30 FPS, tanpa audio. Resolusi dan FPS aktual mengikuti kemampuan HP. GPS bersifat opsional; sinkronisasi waktunya perlu diuji di perangkat.", style = MaterialTheme.typography.bodySmall, color = Muted)
+        Text("Berjalan perlahan, buah terlihat jelas. Metadata aktual diperiksa setelah merekam.", style = MaterialTheme.typography.bodySmall, color = Muted)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (recording == null && !finalizing) {
             PrimaryAction(if (includeGps) "Mulai rekam video + GPS" else "Mulai rekam video",
-                enabled = !busy && cameraReady && (!includeGps || (gps.permitted && gps.error == null && gps.fix != null && (gps.ageMs ?: Long.MAX_VALUE) <= 3000)), onClick = {
+                enabled = !busy && cameraReady && (!includeGps || allowNoGps || (gps.permitted && gps.error == null && gps.fix != null && (gps.ageMs ?: Long.MAX_VALUE) <= 3000)), onClick = {
                 error = null; samples.clear(); gpsCount = 0; elapsedMs = 0; recordingStartedNs = 0
                 val directory = File(context.filesDir, "videos").apply { mkdirs() }
                 val file = File(directory, "${row.id}-${side.name}-${System.currentTimeMillis()}.mp4")
@@ -130,6 +146,7 @@ fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, Lis
                                     try {
                                         if (trace.isNotEmpty()) File(directory, file.nameWithoutExtension + ".gps.csv").writeText(gpsTraceCsv(trace))
                                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.videos", file)
+                                        gpsStatusCallback(if (!includeGps) "nonaktif" else if (trace.isEmpty()) "aktif_tanpa_fix" else "aktif_tercatat")
                                         saveCallback(uri, trace, onDone)
                                     } catch (exception: Exception) { error = "Rekaman belum dapat disimpan. ${exception.message.orEmpty()}" }
                                 }
@@ -138,9 +155,8 @@ fun RecordingScreen(row: RowSurvey, side: Side, busy: Boolean, onSave: (Uri, Lis
                     }
                 } catch (exception: Exception) { error = "Rekaman tidak dapat dimulai. ${exception.message.orEmpty()}" }
             })
-        } else PrimaryAction(if (finalizing) "Menyimpan rekaman…" else "Selesai dan simpan video", enabled = !finalizing && !busy, onClick = { finalizing = true; recording?.stop() })
+        } else PrimaryAction(if (finalizing) "Menyiapkan rekaman…" else "Selesai dan Tinjau Video", enabled = !finalizing && !busy, onClick = { finalizing = true; recording?.stop() })
         if (recording == null && !finalizing) SecondaryAction("Kembali tanpa merekam", onDone, !busy)
-        if (includeGps) Notice("Posisi HP, bukan posisi buah", "Sistem akan mencoba memilih pohon terdekat dari koordinat perekam. Pohon yang terlihat bersamaan dapat menimbulkan kesalahan pengaitan, meskipun GPS tampak teliti.", warning = true)
     }
 }
 

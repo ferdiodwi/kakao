@@ -4,8 +4,8 @@
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:colorAccent">#24543E</item>
-        <item name="android:windowBackground">#F8F7F2</item>
+        <item name="android:colorAccent">#24543A</item>
+        <item name="android:windowBackground">#F8F9F5</item>
     </style>
 </resources>
 

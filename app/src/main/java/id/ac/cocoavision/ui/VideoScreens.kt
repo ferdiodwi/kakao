@@ -148,7 +148,7 @@ fun SegmentScreen(
 }
 
 @Composable
-private fun VideoPreview(video: VideoSurvey, onPosition: (Long) -> Unit, onPrepared: (Boolean) -> Unit) {
+fun VideoPreview(video: VideoSurvey, onPosition: (Long) -> Unit = {}, onPrepared: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val player = remember(video.uri, context) { VideoView(context) }

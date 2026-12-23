@@ -69,10 +69,17 @@ data class ProcessingMetrics(
     val processedFrames: Int, val skippedFrames: Int, val elapsedMs: Long,
     val meanInferenceMs: Double?, val timedFrames: Int,
     val samplingFps: Int, val modelBytes: Long,
+    val measuredPipelineMs: Double? = null,
+    val frameStride: Int = 1,
 ) {
     val endToEndFps: Double? get() = if (elapsedMs > 0) processedFrames * 1000.0 / elapsedMs else null
     val inferenceFps: Double? get() = meanInferenceMs?.takeIf { it > 0 }?.let { 1000.0 / it }
+    val pipelineFps: Double? get() = measuredPipelineMs?.takeIf { it > 0 }?.let { timedFrames * 1000.0 / it }
 }
+
+@Serializable
+data class TrackAudit(val id: Int, val firstMs: Long, val lastMs: Long, val finalClass: Int,
+    val classObservations: List<Int>, val summedConfidence: List<Double>)
 
 @Serializable
 data class VideoAnalysis(
@@ -86,5 +93,8 @@ data class VideoAnalysis(
     val trackerName: String = "ByteTrack Kotlin (eksperimental)",
     val completedAt: Long,
     val gpsStatusFrames: Map<GpsMatchStatus, Int> = emptyMap(),
+    val trackAuditPath: String? = null,
+    val modelSha256: String? = null,
+    val configId: String? = null,
 )
 

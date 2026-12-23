@@ -1,4 +1,8 @@
-# Verifikasi CocoaVision 0.4.0
+# Catatan verifikasi CocoaVision
+
+Versi aktif **0.5.0**, mengikuti PRD dan Stitch. Lihat [PRD-IMPLEMENTATION-0.5.md](PRD-IMPLEMENTATION-0.5.md) untuk cakupan dan bukti terbaru. Bagian berikut adalah arsip; default dan alur lamanya tidak berlaku untuk sesi baru 0.5.
+
+## Arsip 0.4.0
 
 Tanggal: 24 Desember 2026. Cakupan tahap ini adalah acuan panen bawaan dan pencatatan sumbernya. Dataset, bobot ONNX, dan alur pengolahan semua video lahan tidak diubah. Uji HP dan lapangan tetap ditunda.
 

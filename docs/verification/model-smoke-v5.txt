@@ -1,0 +1,7 @@
+Model: best.onnx (12239947 bytes)
+Input float32: [1, 3, 640, 640]
+Output float32: [1, 7, 8400]
+Labels: {0:'matang',1:'mentah',2:'busuk'}
+PASS: CPU inference returned 58,800 finite values.
+Decoded detections on a plain gray test image: 0
+This checks model execution and decoding only; it does not measure cocoa detection accuracy.

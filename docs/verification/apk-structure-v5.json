@@ -1,0 +1,45 @@
+{
+  "apk": "dist/CocoaVision-0.5.0-debug.apk",
+  "bytes": 140721522,
+  "model_bytes": 12239947,
+  "model_matches_source": true,
+  "model_manifest_verified": true,
+  "stitch_brand_assets_match": true,
+  "native_abis": [
+    "arm64-v8a",
+    "armeabi-v7a",
+    "x86",
+    "x86_64"
+  ],
+  "dex_files": [
+    "classes.dex",
+    "classes2.dex",
+    "classes3.dex",
+    "classes4.dex"
+  ],
+  "unique_dex_classes": 30019,
+  "required_classes_present": [
+    "id/ac/cocoavision/MainActivity",
+    "id/ac/cocoavision/CocoaViewModel",
+    "id/ac/cocoavision/domain/Garden",
+    "id/ac/cocoavision/domain/GardenMap",
+    "id/ac/cocoavision/domain/FinalReport",
+    "id/ac/cocoavision/domain/GardenCsvKt",
+    "id/ac/cocoavision/domain/LetterboxTransform",
+    "id/ac/cocoavision/inference/OnnxFruitDetector",
+    "id/ac/cocoavision/inference/VideoAnalyzer",
+    "id/ac/cocoavision/inference/SequentialVideoDecoder",
+    "id/ac/cocoavision/ui/GardenFlowKt",
+    "id/ac/cocoavision/ui/HarvestFlowKt",
+    "androidx/core/content/FileProvider",
+    "androidx/camera/video/Recorder",
+    "ai/onnxruntime/OrtEnvironment"
+  ],
+  "new_prd_actions_present": true,
+  "application_id": "id.ac.cocoavision",
+  "version": "0.5.0",
+  "no_internet_permission": true,
+  "provider_authority_resolved": true,
+  "zip_crc_valid": true,
+  "signature_and_alignment_valid": true
+}

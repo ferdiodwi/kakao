@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "config_id": "row-v1-majority-confidence-tie-stride1-cpu2",
+  "status": "experimental_not_field_validated",
+  "model": {
+    "file": "best.onnx",
+    "sha256": "6f3438177db1b3235f6af5cc065390ea1e9da59853527fd16d3c2c39790ae26f",
+    "source_pt_sha256": null,
+    "exporter": "Ultralytics 8.3.228",
+    "opset": 17,
+    "input": {"name": "images", "shape": [1, 3, 640, 640], "type": "float32", "layout": "NCHW", "channels": "RGB", "scale": "1/255"},
+    "output": {"name": "output0", "shape": [1, 7, 8400], "type": "float32", "embedded_nms": false},
+    "classes": {"0": "matang", "1": "mentah", "2": "busuk"}
+  },
+  "runtime": {"name": "ONNX Runtime Android", "version": "1.24.3", "provider": "CPU", "precision": "FP32", "intra_op_threads": 2, "graph_optimization": "ALL_OPT"},
+  "decode": {"implementation": "MediaExtractor_MediaCodec_YUV420", "frame_stride": 1, "order": "presentation_timestamp", "rotation": "metadata_degrees", "color": "format_color_standard_and_range_BT601_limited_when_absent", "resampling": false},
+  "letterbox": {"size": 640, "preserve_aspect": true, "pad_rgb": [114, 114, 114], "resize": "Android_Paint_FILTER_BITMAP_FLAG", "rounding": "nearest_integer_center_floor"},
+  "detector": {"minimum_confidence": 0.1, "nms_iou": 0.45, "class_aware_nms": true, "max_detections": 300},
+  "tracker": {"name": "ByteTrack Kotlin experimental", "motion": "8D_Kalman_xyah", "assignment": "Hungarian", "class_agnostic": true, "high_threshold": 0.25, "low_threshold": 0.1, "new_track_threshold": 0.35, "lost_buffer_ms": 1000, "first_match_cost_threshold": 0.8, "low_match_cost_threshold": 0.5, "tentative_match_cost_threshold": 0.7, "duplicate_iou": 0.85, "reset": "each_video"},
+  "counting": {"unit": "unique_confirmed_track_per_video", "final_class": ["most_associated_detections", "highest_summed_confidence", "smallest_class_id"], "cross_side_matching": false, "row": "right_plus_left", "block": "all_reviewed_snapshot_rows", "gps_fruit_assignment": false},
+  "metrics": {"warmup_frames_excluded": 10, "inference_ms": "session_run_only", "pipeline_fps": "same_post_warmup_frames_decode_preprocess_infer_postprocess_track", "end_to_end": "reported_separately"},
+  "unverified": ["field_accuracy", "OPPO_A60_decoder_and_camera", "laptop_android_count_parity", "source_pt_provenance"]
+}

@@ -61,6 +61,9 @@ data class VideoSurvey(
     val analysis: VideoAnalysis? = null,
     val acceptedAt: Long? = null,
     val rotationDegrees: Int = 0,
+    val sha256: String? = null,
+    val sourceUri: String? = null,
+    val gpsStatus: String = "tidak_dicatat",
 ) {
     fun hasAllTrees(treeCount: Int): Boolean =
         (1..treeCount).all { tree -> segments.count { it.treeNumber == tree } == 1 } &&
@@ -105,6 +108,7 @@ data class RowSurvey(
         return first + second
     }
     val totalCounts: FruitCounts? get() {
+        if (assignmentMode == AssignmentMode.ROW && (!isReady || right?.analysis?.metrics?.processedFrames?.let { it <= 0 } == true || left?.analysis?.metrics?.processedFrames?.let { it <= 0 } == true)) return null
         if (right?.analysis != null && left?.analysis != null) return right.analysis.total + left.analysis.total
         if (!isReady || !Side.entries.all(::hasTreeAssignments)) return null
         return (1..treeCount).map { countsForTree(it) ?: return null }.fold(FruitCounts.Zero, FruitCounts::plus)
@@ -136,6 +140,12 @@ data class Observation(
     val snapshotTrees: List<MappedTree> = emptyList(),
     val finalReport: FinalReport? = null,
     val archivedAt: Long? = null,
+    val modelId: String? = null,
+    val configId: String? = null,
+    val coverageDirectionConfirmedAt: Long? = null,
+    val configSnapshot: String? = null,
+    val appVersion: String? = null,
+    val deviceInfo: String? = null,
 ) {
     val totalCounts: FruitCounts? get() {
         if (rows.size != expectedRows) return null
@@ -145,7 +155,7 @@ data class Observation(
     val expectedVideos: Int get() = expectedRows * 2
     val completedRows: Int get() = rows.count { it.reviewedAt != null && it.totalCounts != null }
     val canFinalize: Boolean get() = mapVersionId != null && expectedRows > 0 && rows.size == expectedRows && completedRows == expectedRows
-    val isReady: Boolean get() = expectedRows in 1..500 && rows.size == expectedRows && rows.all { it.isReady }
+    val isReady: Boolean get() = expectedRows > 0 && rows.size == expectedRows && rows.all { it.isReady }
     val status: String get() = when {
         finalReport != null -> "Selesai"
         canFinalize -> "Siap diselesaikan"

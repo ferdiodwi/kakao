@@ -1,10 +1,12 @@
 package id.ac.cocoavision.inference
 
 import android.content.Context
-import android.media.MediaMetadataRetriever
-import android.net.Uri
-import android.os.Build
 import id.ac.cocoavision.domain.*
+import id.ac.cocoavision.sha256
+import java.io.File
+import java.util.UUID
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -18,7 +20,7 @@ data class AnalysisProgress(val row: String, val side: String, val frame: Int, v
 
 class VideoAnalyzer(private val context: Context) {
     suspend fun analyze(row: RowSurvey, side: Side, samplingFps: Int = 30, progress: (AnalysisProgress) -> Unit): VideoAnalysis = withContext(Dispatchers.Default) {
-        require(samplingFps in 1..30)
+        require(samplingFps == 30) { "Konfigurasi utama wajib memproses seluruh frame dengan stride 1." }
         val video = requireNotNull(row.video(side)) { "Video sisi ${side.label} belum tersedia." }
         val gpsMatcher = if (row.assignmentMode == AssignmentMode.GPS) {
             val samples = video.gpsSamples.takeIf { validateGpsTrace(it, video.durationMs) == null }.orEmpty()
@@ -26,28 +28,23 @@ class VideoAnalyzer(private val context: Context) {
             GpsMatcher(samples, trees)
         } else null
         val segments = video.segments.takeIf { all -> all.all { validateSegment(it, row.treeCount, video.durationMs, all) == null } }.orEmpty()
-        val retriever = MediaMetadataRetriever()
-        try {
-            retriever.setDataSource(context, Uri.parse(video.uri))
-            val frameCount = kotlin.math.ceil(video.durationMs / 1000.0 * samplingFps).toInt()
-            require(frameCount in 1..216000) { "Video terlalu panjang untuk satu sesi. Maksimal dua jam pada 30 FPS." }
+        require(video.durationMs in 1..7_200_000L) { "Maksimal durasi satu video dua jam." }
+        val startedAt = System.nanoTime()
+        SequentialVideoDecoder(context, video.uri, video.rotationDegrees).use { decoder ->
+            val frameCount = decoder.estimatedFrames
             progress(AnalysisProgress(row.name, side.label, 0, frameCount))
             val tracker = ByteTracker()
             val counter = TrackCounter()
-            var skipped = 0; var processed = 0; var uncertainGps = 0
-            var inferenceTotal = 0.0; var timedFrames = 0
+            var processed = 0; var uncertainGps = 0
+            var inferenceTotal = 0.0; var timedFrames = 0; var pipelineTotal = 0.0
             val gpsStatuses = mutableMapOf<GpsMatchStatus, Int>()
-            val startedAt = System.nanoTime()
             OnnxFruitDetector(context).use { detector ->
-                for (frame in 0 until frameCount) {
+                while (true) {
                     currentCoroutineContext().ensureActive()
-                    val timestampUs = frame.toLong() * 1_000_000L / samplingFps
-                    val timeMs = timestampUs / 1000
-                    val bitmap = if (Build.VERSION.SDK_INT >= 27) {
-                        retriever.getScaledFrameAtTime(timestampUs, MediaMetadataRetriever.OPTION_CLOSEST, 1280, 1280)
-                    } else retriever.getFrameAtTime(timestampUs, MediaMetadataRetriever.OPTION_CLOSEST)
-                    if (bitmap == null) { skipped++; tracker.update(emptyList(), timeMs) }
-                    else {
+                    val pipelineStart = System.nanoTime()
+                    val frame = decoder.next() ?: break
+                    val timeMs = frame.timeMs
+                    val bitmap = frame.bitmap
                         try {
                             val prediction = detector.detect(bitmap)
                             processed++
@@ -60,23 +57,33 @@ class VideoAnalyzer(private val context: Context) {
                                     match.assignedTree
                                 }
                                 AssignmentMode.MANUAL -> segments.firstOrNull { timeMs >= it.startMs && timeMs < it.endMs }?.treeNumber
+                                AssignmentMode.ROW -> null
                             }
-                            counter.observe(tracker.update(prediction.detections, timeMs), tree)
+                            counter.observe(tracker.update(prediction.detections, timeMs), tree, timeMs)
                         } finally { bitmap.recycle() }
-                    }
-                    if (frame % 3 == 0 || frame == frameCount - 1) progress(AnalysisProgress(row.name, side.label, frame + 1, frameCount))
+                    if (processed > 10) pipelineTotal += (System.nanoTime() - pipelineStart) / 1_000_000.0
+                    if (processed % 3 == 0) progress(AnalysisProgress(row.name, side.label, processed, maxOf(frameCount, processed)))
                 }
                 require(processed > 0) { "Tidak ada frame video yang berhasil dibaca." }
                 val counts = counter.finish()
+                progress(AnalysisProgress(row.name, side.label, processed, processed))
+                val archive = File(context.filesDir, "track-audits/${UUID.randomUUID()}.json")
+                check(archive.parentFile?.mkdirs() == true || archive.parentFile?.isDirectory == true)
+                archive.writeText(Json.encodeToString(counter.audit()))
+                val modelSha = context.assets.open("models/best.onnx").use { sha256(it.readBytes()) }
                 VideoAnalysis(
                     counts.total, counts.perTree, counts.unassigned, counts.visitedTrees, uncertainGps,
-                    ProcessingMetrics(processed, skipped, (System.nanoTime() - startedAt) / 1_000_000,
-                        if (timedFrames > 0) inferenceTotal / timedFrames else null, timedFrames, samplingFps, detector.modelBytes),
+                    ProcessingMetrics(processed, 0, (System.nanoTime() - startedAt) / 1_000_000,
+                        if (timedFrames > 0) inferenceTotal / timedFrames else null, timedFrames, decoder.declaredFps ?: 0, detector.modelBytes,
+                        measuredPipelineMs = pipelineTotal.takeIf { timedFrames > 0 }, frameStride = 1),
                     completedAt = System.currentTimeMillis(),
                     gpsStatusFrames = gpsStatuses.toMap(),
+                    trackAuditPath = archive.absolutePath,
+                    modelSha256 = modelSha,
+                    configId = "row-v1-majority-confidence-tie-stride1-cpu2",
                 )
             }
-        } finally { retriever.release() }
+        }
     }
 }
 

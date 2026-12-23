@@ -30,6 +30,8 @@ class OnnxFruitDetector(context: Context) : Closeable {
 
     init {
         val bytes = context.assets.open("models/best.onnx").use { it.readBytes() }
+        val manifest = context.assets.open("models/manifest.json").bufferedReader().use { org.json.JSONObject(it.readText()) }
+        require(manifest.getJSONObject("model").getString("sha256") == id.ac.cocoavision.sha256(bytes)) { "Checksum model ONNX berbeda dari manifest." }
         modelBytes = bytes.size.toLong()
         session = OrtSession.SessionOptions().use { options ->
             options.setIntraOpNumThreads(2)

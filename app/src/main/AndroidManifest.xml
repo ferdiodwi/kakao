@@ -8,8 +8,8 @@
     <application
         android:allowBackup="false"
         android:label="CocoaVision"
-        android:icon="@drawable/ic_launcher"
-        android:roundIcon="@drawable/ic_launcher"
+        android:icon="@drawable/brand_logo"
+        android:roundIcon="@drawable/brand_logo"
         android:supportsRtl="true"
         android:theme="@style/Theme.CocoaVision">
         <provider

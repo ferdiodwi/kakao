@@ -1,225 +1,175 @@
 package id.ac.cocoavision.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.padding
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.unit.dp
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.*
 import androidx.navigation.navArgument
-import id.ac.cocoavision.SurveyViewModel
-import id.ac.cocoavision.domain.Side
+import id.ac.cocoavision.CocoaViewModel
+import id.ac.cocoavision.domain.*
 
-private data class Tab(val route: String, val title: String, val icon: ImageVector)
-private val tabs = listOf(
-    Tab("home", "Beranda", Icons.Outlined.Home), Tab("history", "Riwayat", Icons.Outlined.History),
-    Tab("guide", "Panduan", Icons.AutoMirrored.Outlined.MenuBook), Tab("about", "Tentang", Icons.Outlined.Info),
+private data class MainTab(val route: String, val title: String, val icon: ImageVector)
+private val mainTabs = listOf(
+    MainTab("home", "Beranda", Icons.Outlined.Home), MainTab("gardens", "Kebun", Icons.Outlined.LocationOn),
+    MainTab("history", "Riwayat", Icons.Outlined.History), MainTab("guide", "Panduan", Icons.AutoMirrored.Outlined.MenuBook),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CocoaApp(vm: SurveyViewModel = viewModel()) {
+fun CocoaApp(vm: CocoaViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    var capturing by remember { mutableStateOf(false) }
-    BackHandler(enabled = state.busy) { }
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: "home"
-    val isTab = tabs.any { it.route == route }
+    val isTab = mainTabs.any { it.route == route }
+    var capturing by remember { mutableStateOf(false) }
+    var gpsStatus by remember { mutableStateOf("tidak_dicatat") }
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(state.busy, route) { view.keepScreenOn = state.busy && route.startsWith("process/"); onDispose { view.keepScreenOn = false } }
+    var exportId by rememberSaveable { mutableStateOf<String?>(null) }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        val id = exportId; if (uri != null && id != null) vm.export(id, uri)
+    }
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(state.error) {
-        state.error?.let { snackbar.showSnackbar(it, actionLabel = "Tutup"); vm.dismissError() }
+    LaunchedEffect(state.error) { state.error?.let { snackbar.showSnackbar(it, "Tutup"); vm.clearError() } }
+    BackHandler(state.busy || capturing) { }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) vm.cancel() }
+        lifecycle.addObserver(observer); onDispose { lifecycle.removeObserver(observer) }
     }
     val title = when {
-        route == "home" -> "CocoaVision"
-        route == "new" -> "Data kebun"
-        route.startsWith("observation/") -> "Pengamatan blok"
-        route.startsWith("row/") -> "Video baris"
-        route.startsWith("segments/") -> "Tandai pohon"
-        route.startsWith("gps/") -> "Koordinat pohon"
-        route.startsWith("record/") -> "Rekam video"
-        route.startsWith("processing/") -> "Pengolahan"
-        route.startsWith("results/") -> "Hasil pengamatan"
-        else -> tabs.firstOrNull { it.route == route }?.title.orEmpty()
+        isTab -> if (route == "home") "CocoaVision" else mainTabs.first { it.route == route }.title
+        route.startsWith("add") -> "Data Kebun"
+        route.startsWith("garden/") -> "Detail Kebun"
+        route.startsWith("survey/") -> "Pemindaian Blok"
+        route.startsWith("prep/") -> "Persiapan Perekaman"
+        route.startsWith("record/") -> "Rekam Video"
+        route.startsWith("process/") -> "Pengolahan"
+        route.startsWith("rowresult/") -> "Hasil Per Baris"
+        route.startsWith("block/") -> "Laporan Blok"
+        route.startsWith("plan") -> "Rencana Panen"
+        route == "review" -> "Tinjau Rekaman"
+        route == "csv" -> "Validasi CSV"
+        else -> "Tentang"
     }
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title, style = MaterialTheme.typography.titleLarge, color = Forest) },
-                navigationIcon = {
-                    if (!isTab) IconButton(onClick = { nav.popBackStack() }, enabled = !state.busy && !capturing) {
-                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Kembali")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Paper),
-            )
-        },
-        bottomBar = {
-            if (isTab) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
-                tabs.forEach { tab ->
-                    NavigationBarItem(
-                        selected = route == tab.route, enabled = !state.busy,
-                        onClick = {
-                            nav.navigate(tab.route) {
-                                popUpTo("home") { saveState = true }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
-                        },
-                        icon = { Icon(tab.icon, null) }, label = { Text(tab.title) },
-                    )
-                }
+    fun go(target: String) { nav.navigate(target) { launchSingleTop = true } }
+    fun showRows(id: String) { nav.navigate("survey/$id") { popUpTo("home"); launchSingleTop = true } }
+    Scaffold(containerColor = Paper, snackbarHost = { SnackbarHost(snackbar) },
+        topBar = { TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleLarge, color = Ink) },
+            navigationIcon = {
+                if (route == "home") BrandImage("logo", Modifier.padding(start = 16.dp).size(38.dp))
+                else if (!isTab) IconButton({ nav.popBackStack() }, enabled = !state.busy && !capturing) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Kembali") }
+            },
+            actions = { if (route != "about") IconButton({ go("about") }, enabled = !state.busy && !capturing) { Icon(Icons.Outlined.Info, "Tentang CocoaVision", tint = Forest) } },
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Paper)) },
+        bottomBar = { if (isTab) NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+            mainTabs.forEach { tab -> NavigationBarItem(selected = route == tab.route,
+                onClick = { nav.navigate(tab.route) { popUpTo("home") { saveState = true }; restoreState = true; launchSingleTop = true } },
+                enabled = !state.busy, icon = { Icon(tab.icon, null) }, label = { Text(tab.title) }) }
+        } },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
+            if (state.busy && state.progress == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state.loading) Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                BrandImage("logo", Modifier.size(120.dp)); Text("CocoaVision", style = MaterialTheme.typography.headlineLarge)
+                Text("Membuka data kebun…", color = Muted, modifier = Modifier.padding(16.dp)); CircularProgressIndicator(Modifier.size(24.dp))
             }
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-        containerColor = Paper,
-    ) { insets ->
-        Column(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets).imePadding()) {
-            if (state.busy) {
-                val progress = state.progress
-                if (progress == null) LinearProgressIndicator(Modifier.fillMaxWidth())
-                else {
-                    LinearProgressIndicator(progress = { progress.overallFraction }, modifier = Modifier.fillMaxWidth())
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Video ${progress.videoIndex}/${progress.videoCount} · ${progress.row} · ${progress.side}\n${progress.frame}/${progress.frames} frame",
-                            modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = vm::cancelProcessing) { Text("Batalkan") }
-                    }
+            else if (state.loadFailed) Page { Notice("Data lokal belum dapat dibuka", "Data asli tetap dipertahankan. Coba buka ulang.", warning = true); PrimaryAction("Coba Lagi", vm::reload) }
+            else NavHost(nav, "home", Modifier.weight(1f)) {
+                composable("home") { Dashboard(state, { go("plan") }, { go("add") }, { go("gardens") }, { go("garden/$it") }, ::showRows) }
+                composable("gardens") { GardenList(state.gardens, { go("add") }, { go("garden/$it") }) }
+                composable("history") { SessionHistory(state.sessions) { id ->
+                    val s = state.sessions.first { it.id == id }; if (s.finalReport != null || s.mapVersionId == null) go("block/$id") else showRows(id)
+                } }
+                composable("guide") { ProductGuide() }
+                composable("about") { ProductGuide(about = true) }
+                composable("add?garden={garden}", arguments = listOf(navArgument("garden") { nullable = true; defaultValue = null })) { back ->
+                    val existing = back.arguments?.getString("garden")?.let { id -> state.gardens.firstOrNull { it.id == id } }
+                    AddGarden(existing, state.busy) { uri, name, location, notes -> vm.selectCsv(uri, name, location, notes, existing?.id) { go("csv") } }
                 }
-            }
-            when {
-                state.loading -> Loading("Membuka catatan kebun…")
-                state.loadFailed -> Page {
-                    PageHeading("Catatan belum dapat dibuka", "Data yang tersimpan tidak diubah. Coba buka kembali sebelum melanjutkan.")
-                    PrimaryAction("Coba buka kembali", vm::reload)
+                composable("csv") {
+                    val draft = state.import
+                    CsvValidationScreen(draft, state.gardens.firstOrNull { it.id == draft?.gardenId }, state.busy, vm::changeMapping,
+                        { vm.commitGarden { id -> nav.navigate("garden/$id") { popUpTo("gardens"); launchSingleTop = true } } }, { nav.popBackStack() })
                 }
-                else -> NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f)) {
-                    composable("home") { HomeScreen(state.observations, { nav.navigate("new") }, { nav.navigate("observation/$it") }) }
-                    composable("history") { HistoryScreen(state.observations, { nav.navigate("new") }, { nav.navigate("observation/$it") }) }
-                    composable("guide") { GuideScreen() }
-                    composable("about") { AboutScreen() }
-                    composable("new") {
-                        NewObservationScreen(state.busy) { farm, block, rows ->
-                            vm.create(farm, block, rows) { id ->
-                                nav.navigate("observation/$id") { popUpTo("new") { inclusive = true } }
-                            }
-                        }
-                    }
-                    composable("observation/{id}", listOf(navArgument("id") { type = NavType.StringType })) { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        state.observations.firstOrNull { it.id == id }?.let { item ->
-                            ObservationScreen(item, state.busy,
-                                onAddRow = { name, trees -> vm.addRow(id, name, trees) { nav.navigate("row/$id/$it") } },
-                                onRow = { nav.navigate("row/$id/$it") },
-                                onProcess = { nav.navigate("processing/$id") },
-                                onResults = { nav.navigate("results/$id") },
-                                onParameters = { parameters, done -> vm.updateParameters(id, parameters, done) },
-                                onDelete = { vm.deleteObservation(id) { nav.popBackStack("home", false) } },
-                            )
-                        } ?: MissingScreen()
-                    }
-                    composable("row/{id}/{rowId}") { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        val rowId = back.arguments?.getString("rowId").orEmpty()
-                        val item = state.observations.firstOrNull { it.id == id }
-                        val row = item?.rows?.firstOrNull { it.id == rowId }
-                        if (item != null && row != null) RowScreen(item, row, state.busy,
-                            onVideo = { side, uri -> vm.attachVideo(id, rowId, side, uri) },
-                            onMark = { nav.navigate("segments/$id/$rowId/${it.name}") },
-                            onDelete = { vm.deleteRow(id, rowId) { nav.popBackStack() } },
-                            onDone = { nav.popBackStack() },
-                            onGps = { nav.navigate("gps/$id/$rowId") },
-                            onTrace = { side, uri -> vm.importGpsTrace(id, rowId, side, uri) },
-                            onRecord = { nav.navigate("record/$id/$rowId/${it.name}") },
-                            onAssignmentMode = { vm.setAssignmentMode(id, rowId, it) },
-                        ) else MissingScreen()
-                    }
-                    composable("gps/{id}/{rowId}") { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        val rowId = back.arguments?.getString("rowId").orEmpty()
-                        val row = state.observations.firstOrNull { it.id == id }?.rows?.firstOrNull { it.id == rowId }
-                        if (row != null) TreeGpsScreen(row, state.busy,
-                            onSave = { location, done -> vm.saveTreeLocation(id, rowId, location, done) },
-                            onImport = { vm.importTreeLocations(id, rowId, it) }, onDone = { nav.popBackStack() })
-                        else MissingScreen()
-                    }
-                    composable("record/{id}/{rowId}/{side}") { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        val rowId = back.arguments?.getString("rowId").orEmpty()
-                        val side = Side.entries.firstOrNull { it.name == back.arguments?.getString("side") }
-                        val row = state.observations.firstOrNull { it.id == id }?.rows?.firstOrNull { it.id == rowId }
-                        if (row != null && side != null) RecordingScreen(row, side, state.busy,
-                            onSave = { uri, trace, done -> vm.attachRecording(id, rowId, side, uri, trace, done) },
-                            onDone = { nav.popBackStack() }, onCaptureActive = { capturing = it })
-                        else MissingScreen()
-                    }
-                    composable("segments/{id}/{rowId}/{side}") { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        val rowId = back.arguments?.getString("rowId").orEmpty()
-                        val side = Side.entries.firstOrNull { it.name == back.arguments?.getString("side") }
-                        val row = state.observations.firstOrNull { it.id == id }?.rows?.firstOrNull { it.id == rowId }
-                        if (row != null && side != null && row.video(side) != null) SegmentScreen(
-                            row, side, state.busy,
-                            onSave = { segment, done -> vm.saveSegment(id, rowId, side, segment, done) },
-                            onDelete = { vm.deleteSegment(id, rowId, side, it) },
-                            onDone = { nav.popBackStack() },
-                        ) else MissingScreen()
-                    }
-                    composable("processing/{id}") { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        state.observations.firstOrNull { it.id == id }?.let { item ->
-                            ProcessingScreen(item, state.busy, state.accessCheck,
-                                onCheck = { vm.checkVideoAccess(id) }, onResults = { nav.navigate("results/$id") },
-                                modelChecked = state.modelChecked, onModelCheck = vm::checkModel,
-                                onProcess = { fps -> vm.processBlock(id, fps) { nav.navigate("results/$id") { launchSingleTop = true } } },
-                            )
-                        } ?: MissingScreen()
-                    }
-                    composable("results/{id}") { back ->
-                        val id = back.arguments?.getString("id").orEmpty()
-                        state.observations.firstOrNull { it.id == id }?.let { item ->
-                            ResultsScreen(item, state.busy) { done -> vm.saveObservation(id, done) }
-                        } ?: MissingScreen()
-                    }
+                composable("garden/{id}") { back ->
+                    val garden = state.gardens.firstOrNull { it.id == back.arguments?.getString("id") }
+                    if (garden == null) MissingData { nav.popBackStack() }
+                    else GardenDetail(garden, state.busy, { go("add?garden=${garden.id}") }, { go("plan?garden=${garden.id}&block=${android.net.Uri.encode(it)}") })
+                }
+                composable("plan?garden={garden}&block={block}", arguments = listOf(navArgument("garden") { nullable = true; defaultValue = null }, navArgument("block") { nullable = true; defaultValue = null })) { back ->
+                    HarvestPlan(state.gardens, back.arguments?.getString("garden"), back.arguments?.getString("block"), state.busy, { go("add") }) { garden, block, p -> vm.createSession(garden, block, p, ::showRows) }
+                }
+                composable("survey/{id}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
+                    if (s == null) MissingData { nav.popBackStack() }
+                    else SurveyRows(s, state.busy, { row -> go(when {
+                        row.totalCounts != null -> "rowresult/${s.id}/${row.id}"
+                        row.isReady -> "process/${s.id}/${row.id}"
+                        else -> "prep/${s.id}/${row.id}/${if (row.right == null) Side.RIGHT else Side.LEFT}"
+                    }) }, { go("block/${s.id}") })
+                }
+                composable("prep/{id}/{row}/{side}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
+                    val row = s?.rows?.firstOrNull { it.id == back.arguments?.getString("row") }
+                    val side = Side.entries.firstOrNull { it.name == back.arguments?.getString("side") }
+                    if (s == null || row == null || side == null || s.finalReport != null) MissingData { nav.popBackStack() }
+                    else RecordingPreparation(s, row, side, state.busy, { go("record/${s.id}/${row.id}/$side") },
+                        { uri -> vm.stageVideo(s.id, row.id, side, uri) { go("review") } },
+                        { go(if (row.totalCounts != null) "rowresult/${s.id}/${row.id}" else "process/${s.id}/${row.id}") })
+                }
+                composable("record/{id}/{row}/{side}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
+                    val row = s?.rows?.firstOrNull { it.id == back.arguments?.getString("row") }
+                    val side = Side.entries.firstOrNull { it.name == back.arguments?.getString("side") }
+                    if (s == null || row == null || side == null || s.finalReport != null) MissingData { nav.popBackStack() }
+                    else RecordingScreen(row, side, state.busy,
+                        { uri, trace, _ -> vm.stageVideo(s.id, row.id, side, uri, trace, gpsStatus) { nav.navigate("review") { popUpTo("record/{id}/{row}/{side}") { inclusive = true } } } },
+                        { nav.popBackStack() }, { capturing = it }, { gpsStatus = it })
+                }
+                composable("review") {
+                    val pending = state.pending; val s = state.sessions.firstOrNull { it.id == pending?.sessionId }
+                    val row = s?.rows?.firstOrNull { it.id == pending?.rowId }
+                    ReviewRecording(pending, s, row, state.busy, { vm.acceptVideo { id, rowId, side ->
+                        nav.navigate(if (side == Side.RIGHT) "prep/$id/$rowId/${Side.LEFT}" else "process/$id/$rowId") { popUpTo("survey/$id"); launchSingleTop = true }
+                    } }, { vm.discardPending(); nav.popBackStack() })
+                }
+                composable("process/{id}/{row}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }; val row = s?.rows?.firstOrNull { it.id == back.arguments?.getString("row") }
+                    if (s == null || row == null) MissingData { nav.popBackStack() }
+                    else ProcessingView(row, state.busy, state.progress,
+                        { vm.processRow(s.id, row.id) { nav.navigate("rowresult/${s.id}/${row.id}") { popUpTo("process/{id}/{row}") { inclusive = true } } } }, vm::cancel,
+                        { go("rowresult/${s.id}/${row.id}") })
+                }
+                composable("rowresult/{id}/{row}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }; val row = s?.rows?.firstOrNull { it.id == back.arguments?.getString("row") }
+                    if (s == null || row == null) MissingData { nav.popBackStack() }
+                    else RowResults(s, row, state.busy, { vm.reviewRow(s.id, row.id) { showRows(s.id) } },
+                        { if (s.finalReport != null) go("block/${s.id}") else showRows(s.id) },
+                        { side -> go("prep/${s.id}/${row.id}/$side") }, { go("process/${s.id}/${row.id}") })
+                }
+                composable("block/{id}") { back ->
+                    val s = state.sessions.firstOrNull { it.id == back.arguments?.getString("id") }
+                    if (s == null) MissingData { nav.popBackStack() }
+                    else BlockReport(s, state.busy, { vm.finishSession(s.id) {} },
+                        { exportId = s.id; export.launch("CocoaVision-${s.id.take(8)}.csv") }, { showRows(s.id) }, { row -> go("rowresult/${s.id}/$row") })
                 }
             }
         }
@@ -227,5 +177,4 @@ fun CocoaApp(vm: SurveyViewModel = viewModel()) {
 }
 
 @Composable
-private fun MissingScreen() { Page { PageHeading("Catatan tidak ditemukan", "Kembali ke Riwayat untuk membuka pengamatan yang tersimpan.") } }
-
+private fun MissingData(back: () -> Unit) { Page { Notice("Data belum tersedia", "Kembali dan pilih data yang tersimpan."); SecondaryAction("Kembali", back) } }

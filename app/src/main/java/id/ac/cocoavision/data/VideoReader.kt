@@ -3,6 +3,8 @@ package id.ac.cocoavision.data
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.net.Uri
 import android.provider.OpenableColumns
 import id.ac.cocoavision.domain.VideoSurvey
@@ -32,11 +34,20 @@ class VideoReader(private val context: Context) {
             val width = metadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
             val height = metadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
             require(width > 0 && height > 0) { "Berkas tidak memiliki gambar video yang dapat dibaca." }
+            val extractor = MediaExtractor()
+            val nominalFps = try {
+                extractor.setDataSource(context, uri, null)
+                (0 until extractor.trackCount).map { extractor.getTrackFormat(it) }
+                    .firstOrNull { it.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }
+                    ?.let { if (it.containsKey(MediaFormat.KEY_FRAME_RATE)) it.getInteger(MediaFormat.KEY_FRAME_RATE).toDouble() else null }
+                    ?.takeIf { it.isFinite() && it > 0 }
+            } finally { extractor.release() }
             VideoSurvey(
                 uri = uri.toString(), name = name, durationMs = duration,
                 width = width, height = height,
-                frameRate = metadata(MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)
+                frameRate = nominalFps ?: metadata(MediaMetadataRetriever.METADATA_KEY_CAPTURE_FRAMERATE)
                     ?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 },
+                rotationDegrees = metadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0,
             )
         } catch (error: Exception) {
             if (!alreadyRetained) release(setOf(uri.toString()))

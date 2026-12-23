@@ -4,6 +4,7 @@ import id.ac.cocoavision.domain.Observation
 import id.ac.cocoavision.domain.Side
 
 fun surveyCsv(item: Observation): String {
+    if (item.mapVersionId != null) return mappedSurveyCsv(item)
     fun cell(value: Any?): String {
         val text = value?.toString().orEmpty()
         val safe = if (value is String && text.trimStart().firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) "'$text" else text
@@ -58,5 +59,43 @@ fun surveyCsv(item: Observation): String {
         records += listOf(row.name, side.label, status.name, frames)
     } } }
     return records.joinToString("\r\n") { record -> record.joinToString(",", transform = ::cell) } + "\r\n"
+}
+
+private fun mappedSurveyCsv(item: Observation): String {
+    val final = item.finalReport
+    val records = mutableListOf<List<Any?>>(
+        listOf("CocoaVision", "Laporan pengamatan lokal; nilai kosong berarti belum tersedia, bukan nol"),
+        listOf("status", if (final != null) "FINAL" else "DRAF"),
+        listOf("session_id", item.id), listOf("garden_id", item.gardenId), listOf("kebun", item.farm), listOf("blok", item.block),
+        listOf("created_at_epoch_ms", item.createdAt), listOf("finalized_at_epoch_ms", final?.finalizedAt),
+        listOf("map_version_id", item.mapVersionId), listOf("map_version", item.mapVersionNumber), listOf("source_csv_sha256", item.mapSourceSha256),
+        listOf("mapped_trees", item.snapshotTrees.size), listOf("reviewed_rows", item.completedRows), listOf("expected_rows", item.expectedRows),
+        listOf("coverage_direction_confirmed_at", item.coverageDirectionConfirmedAt),
+        listOf("Q_buah_per_orang_per_jam", item.parameters.productivity), listOf("T_jam_per_hari", item.parameters.hoursPerDay), listOf("D_hari", item.parameters.targetDays),
+        listOf("matang_blok", final?.counts?.ripe ?: item.totalCounts?.ripe), listOf("mentah_blok", final?.counts?.unripe ?: item.totalCounts?.unripe), listOf("busuk_blok", final?.counts?.rotten ?: item.totalCounts?.rotten),
+        listOf("TK_final_orang", final?.workers), listOf("rumus", "ceil(total_matang_blok / (Q * T * D))"),
+        listOf("model_sha256", item.modelId), listOf("config_id", item.configId), listOf("config_snapshot", item.configSnapshot),
+        listOf("app_version", item.appVersion), listOf("device_info", item.deviceInfo),
+        listOf("batasan", "Kanan + kiri tanpa pencocokan buah antarvideo. Hitung ganda, buah tertutup, dan ID terputus dapat menimbulkan galat. GPS hanya dokumentasi lokasi perekam; tidak ada jumlah buah per pohon. Belum divalidasi terhadap sensus manual."),
+        emptyList(), listOf("baris", "pohon_terpetakan", "status", "reviewed_at_epoch_ms", "matang", "mentah", "busuk"),
+    )
+    item.rows.forEach { row -> records += listOf(row.name, row.treeCount, row.workflowStatus, row.reviewedAt, row.totalCounts?.ripe, row.totalCounts?.unripe, row.totalCounts?.rotten) }
+    records += emptyList<Any?>()
+    records += listOf("baris", "sisi", "video", "video_sha256", "accepted_at_epoch_ms", "width", "height", "rotation_deg", "fps_metadata", "duration_ms", "gps_status", "gps_samples", "matang", "mentah", "busuk", "processed_frames", "stride", "warmup_excluded", "timed_frames", "mean_inference_ms", "inference_fps", "pipeline_fps", "elapsed_ms", "end_to_end_fps", "model_bytes", "model_sha256", "config_id", "track_audit_path")
+    item.rows.forEach { row -> Side.entries.forEach { side ->
+        val video = row.video(side); val result = video?.analysis; val m = result?.metrics
+        records += listOf(row.name, side.label, video?.name, video?.sha256, video?.acceptedAt, video?.width, video?.height, video?.rotationDegrees, video?.frameRate, video?.durationMs,
+            video?.gpsStatus, video?.gpsSamples?.size, result?.total?.ripe, result?.total?.unripe, result?.total?.rotten,
+            m?.processedFrames, m?.frameStride, if (m != null) 10 else null, m?.timedFrames, m?.meanInferenceMs, m?.inferenceFps, m?.pipelineFps, m?.elapsedMs, m?.endToEndFps, m?.modelBytes, result?.modelSha256, result?.configId, result?.trackAuditPath)
+    } }
+    records += emptyList<Any?>()
+    records += listOf("peta_blok", "peta_baris", "peta_pohon", "latitude", "longitude", "accuracy_m", "tree_order", "recorded_at")
+    item.snapshotTrees.forEach { tree -> records += listOf(tree.block, tree.row, tree.code, tree.latitude, tree.longitude, tree.accuracyMeters, tree.order, tree.recordedAt) }
+    fun cell(value: Any?): String {
+        val text = value?.toString().orEmpty()
+        val safe = if (value is String && text.trimStart().firstOrNull() in listOf('=', '+', '-', '@', '\t', '\r')) "'$text" else text
+        return "\"${safe.replace("\"", "\"\"")}\""
+    }
+    return records.joinToString("\r\n") { it.joinToString(",", transform = ::cell) } + "\r\n"
 }
 
